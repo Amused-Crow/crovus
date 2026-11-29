@@ -38,7 +38,11 @@ The agreements in `content/agreements/` are **drafts and not legal advice**. Hav
 
 ## Support the project
 
-Crovus is free to use. If it saves you time, you can support its development with a donation via [PayPal](https://paypal.me/mew00ds) or the Sponsor button on this page.
+Crovus is free to use. If it saves you time, you can support its development:
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/P4B72BHXFK)
+
+or donate via [PayPal](https://paypal.me/mew00ds) or the Sponsor button on this page.
 
 ## Licence
 
