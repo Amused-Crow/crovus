@@ -102,7 +102,9 @@ jobs:
           done
           test -f /etc/crovus/config.toml
           command -v qpdf
-          # Geen systemd in de container: start de server zelf met de geinstalleerde config.
+          # Geen systemd in de container: de service draait dus niet, en StateDirectory=crovus maakt /var/lib/crovus
+          # niet aan. Maak de datamap zelf aan zoals systemd zou doen, en start de server zelf met de config.
+          install -d -o crovus -g crovus -m 0700 /var/lib/crovus
           (su -s /bin/sh crovus -c '/opt/crovus/crovus run --config /etc/crovus/config.toml' > /tmp/crovus.log 2>&1 &)
           for i in $(seq 1 30); do
             code=$(curl -k -s -o /dev/null -w '%{http_code}' https://localhost:8443/login || true)
