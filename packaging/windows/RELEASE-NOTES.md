@@ -63,5 +63,9 @@ Licenties van meegeleverde opensourcecomponenten staan na installatie in `C:\Pro
 
 ### Getest / Tested
 
-De MSI in deze release is in GitHub Actions op een schone Windows-machine geinstalleerd, gerepareerd, bijgewerkt vanaf de vorige
-release en verwijderd; de testrapporten staan als bijlage bij deze release.
+De MSI in deze release is in GitHub Actions op een schone Windows-machine geinstalleerd, gerepareerd en verwijderd. Bestaat er
+in deze repository een eerdere release, dan is ook de upgrade vanaf die release getest. De testrapporten staan als bijlage bij
+deze release (test-report-vers.json, en bij een upgradetest test-report-upgrade.json).
+
+The MSI in this release was installed, repaired and uninstalled on a clean Windows machine in GitHub Actions. If this repository
+has an earlier release, the upgrade from that release was tested too. The test reports are attached to this release.
