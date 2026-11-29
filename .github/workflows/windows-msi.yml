@@ -26,6 +26,12 @@ env:
   QPDF_ASSET: qpdf-12.4.2-msvc64.zip
   QPDF_SHA256: DB87077E683630C1217E0E8F9A20A9749D952AB676E881C3689187763A5DE25D
   WIX_VERSION: 5.0.2
+  # De eerste release in deze repository heeft geen voorganger hier; alleen deze tag mag zonder upgradetest.
+  # De upgrade vanaf de eerdere, besloten builds (t/m 1.0.0.15) wordt voor die release op de buildserver getest
+  # met packaging/windows/test-install.ps1 -UpgradeFrom.
+  FIRST_RELEASE_TAG: v1.0.0
+  # Buildnummers beginnen boven de besloten builds (t/m 1.0.0.15), zodat 1.0.0.x niet dubbel voorkomt.
+  BUILD_NUMBER_OFFSET: "100"
 
 jobs:
   msi:
@@ -92,7 +98,7 @@ jobs:
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           ./packaging/windows/package.ps1 -PdfiumDir $env:PDFIUM_DIR -QpdfDir $env:QPDF_DIR `
-            -Wix "$env:RUNNER_TEMP\wix\wix.exe" -BuildNumber $env:GITHUB_RUN_NUMBER
+            -Wix "$env:RUNNER_TEMP\wix\wix.exe" -BuildNumber ([int]$env:GITHUB_RUN_NUMBER + [int]$env:BUILD_NUMBER_OFFSET)
           $all = @(Get-ChildItem packaging/windows/dist -Filter 'Crovus-*.msi')
           if ($all.Count -ne 1) { throw "Verwacht precies 1 MSI in dist, gevonden: $($all.Count)" }
           $msi = $all[0]
@@ -126,8 +132,11 @@ jobs:
           $prev = $list | ConvertFrom-Json | Where-Object { -not $_.isDraft -and $_.tagName -ne $env:GITHUB_REF_NAME } |
             Sort-Object createdAt -Descending | Select-Object -First 1
           if (-not $prev) {
-            # Op een tag is een upgradetest verplicht: de eerste release (v1.0.0-rc.1) bestaat al.
-            if ($env:GITHUB_REF_TYPE -eq 'tag') { throw 'Tag-run zonder eerdere release: upgradetest is verplicht' }
+            # Op een tag is een upgradetest verplicht, behalve voor de allereerste release in deze repository.
+            if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -cne $env:FIRST_RELEASE_TAG) {
+              throw "Tag-run zonder eerdere release: upgradetest is verplicht (alleen $env:FIRST_RELEASE_TAG mag zonder)"
+            }
+            if ($env:GITHUB_REF_TYPE -eq 'tag') { "Eerste release in deze repository ($env:GITHUB_REF_NAME): alleen een verse installatie testen." >> $env:GITHUB_STEP_SUMMARY }
             "Nog geen eerdere release: alleen een verse installatie testen."; exit 0
           }
           $dir = "$env:RUNNER_TEMP\prev"
