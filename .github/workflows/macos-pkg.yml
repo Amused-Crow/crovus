@@ -18,8 +18,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: macos-pkg-${{ github.ref }}-${{ inputs.tag }}
-  cancel-in-progress: true
+  # Eén sleutel per release-tag, zodat een tag-push en een handmatige run voor dezelfde tag niet tegelijk uploaden.
+  group: macos-pkg-${{ inputs.tag || github.ref_name }}
+  # Een release-run nooit halverwege het uploaden afbreken; alleen branchbuilds zijn annuleerbaar.
+  cancel-in-progress: ${{ inputs.tag == '' && !startsWith(github.ref, 'refs/tags/') }}
 
 env:
   RUST_TOOLCHAIN: "1.100.0"
@@ -33,7 +35,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-          ref: ${{ inputs.tag || github.ref }}
+          # Bij een handmatige run de tag expliciet als tag-ref uitchecken (een gelijknamige branch wint anders).
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
 
       - name: Versie controleren (tag = Cargo.toml)
         run: |
@@ -72,6 +75,9 @@ jobs:
           h=$(shasum -a 256 "out/$f" | cut -d' ' -f1 | tr 'a-f' 'A-F')
           printf '%s  %s\n' "$h" "$f" > "out/$f.sha256"
           cat "out/$f.sha256"
+          # Gebouwde commit vastleggen, zodat de upload hem met de releasetag kan vergelijken.
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git rev-parse HEAD > out/commit.txt
           echo "pkg: \`$f\` SHA-256 \`$h\`" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Inhoud controleren
@@ -134,4 +140,8 @@ jobs:
             sleep 60
           done
           gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null || { echo "Release $RELEASE_TAG bestaat niet"; exit 1; }
+          # De gebouwde commit moet de commit van de releasetag zijn (anders is dit een pkg van een andere bron).
+          built=$(cat out/commit.txt)
+          tagged=$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" --jq .sha)
+          [ "$built" = "$tagged" ] || { echo "Gebouwde commit $built past niet bij tag $RELEASE_TAG ($tagged)"; exit 1; }
           gh release upload "$RELEASE_TAG" "$pkg" "$pkg.sha256" -R "$GITHUB_REPOSITORY" --clobber
