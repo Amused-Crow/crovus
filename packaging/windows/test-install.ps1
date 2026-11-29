@@ -142,7 +142,7 @@ try {
     Check 'Oude firewallregels weg' { -not (Get-NetFirewallRule -DisplayName 'Uitgifte RS', 'GearTrack' -ErrorAction SilentlyContinue) }
     Check 'Programmabestanden' {
         $need = 'crovus.exe', 'crovus.ico', 'pdfium.dll', 'vcruntime140.dll', 'third-party\qpdf\bin\qpdf.exe',
-                'licenses\PDFium-LICENSE.txt', 'licenses\qpdf-LICENSE.txt', 'licenses\THIRD-PARTY-NOTICES.txt'
+                'licenses\Crovus-LICENSE.txt', 'licenses\PDFium-LICENSE.txt', 'licenses\qpdf-LICENSE.txt', 'licenses\THIRD-PARTY-NOTICES.txt'
         $missing = $need | Where-Object { -not (Test-Path (Join-Path $program $_)) }
         if ($missing) { throw "ontbreekt: $($missing -join ', ')" }
         $docs = @(Get-ChildItem "$program\docs" -Filter *.md -ErrorAction Stop).Count
