@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% import "pages/_macros.html" as m %}
+{% block title %}{{ asset.brand }} {{ asset.model }}{% endblock %}
+{% block content %}
+{% call ui.page_header(asset.brand ~ " " ~ asset.model, back_href="/assets", back_label=t("nav.assets")) %}
+  {{ ui.status_badge(asset.status) }}
+  {% if user.role != "readonly" %}{{ ui.button(t("labels.print_one"), href="/labels?ids=" ~ asset.id ~ "&missing=0", variant="secondary", icon="printer") }}{% endif %}
+  {% if user.role != "readonly" %}{{ ui.button(t("common.edit"), href="/assets/" ~ asset.id ~ "/edit", variant="secondary", icon="pencil") }}{% endif %}
+{% endcall %}
+
+<div class="grid-2">
+  {% call ui.card(t("assets.details")) %}
+  {% set rows = [
+    [t("assets.type"), m.type_name(asset.type_builtin_key, asset.type_name)],
+    [t("assets.tag"), asset.asset_tag],
+    [t("assets.serial"), asset.serial_number],
+    [t("assets.imei"), asset.imei],
+    [t("assets.purchase_date"), (asset.purchase_date|date) if asset.purchase_date else none],
+    [t("assets.notes"), asset.notes] ] %}
+  {{ ui.meta_list(rows) }}
+  {% if fields %}
+  <hr>
+  <dl class="meta">
+    {% for f in fields %}<dt>{{ f.def.label }}</dt><dd>{% if f.def.kind == "bool" %}{{ t("common.yes") if f.value == "1" else t("common.no") }}{% else %}{{ f.value or "—" }}{% endif %}</dd>{% endfor %}
+  </dl>
+  {% endif %}
+  <hr>
+  <dl class="meta"><dt>{{ t("assets.holder") }}</dt><dd>{% if asset.holder_employee_id %}<a href="/employees/{{ asset.holder_employee_id }}">{{ asset.holder_name }}</a>{% else %}—{% endif %}</dd></dl>
+  {% endcall %}
+
+  {% if user.role != "readonly" %}
+  {% call ui.card(t("assets.change_status")) %}
+  {% if asset.status == "issued" %}
+    <p class="muted">{{ t("assets.status_locked") }}</p>
+    {{ ui.button(t("nav.return"), href="/return/new", variant="secondary", icon="undo-2") }}
+  {% else %}
+  <form class="form" method="post" action="/assets/{{ asset.id }}/status">
+    {{ ui.csrf_field() }}
+    {{ m.enum_select("status", t("common.status"), statuses|reject("eq", "issued")|list, "asset_status.", asset.status) }}
+    <div class="btn-row">{{ ui.button(t("common.save"), variant="secondary") }}</div>
+  </form>
+  {% endif %}
+  {% endcall %}
+  {% endif %}
+</div>
+
+{% call ui.card(t("common.history"), flush=true) %}
+{% call ui.table([t("common.date"), t("assets.event"), t("nav.employees"), t("common.condition"), t("common.by"), t("common.note")], empty=not history, empty_title=t("common.no_history")) %}
+  {% for h in history %}
+  <tr>
+    <td>{{ h.at|datetime }}</td>
+    <td data-label="{{ t('assets.event') }}">{% if h.kind == "issue" %}<a href="/issues/{{ h.issue_id }}">{{ t("common.event_issue") }} · {{ h.reference }}</a>{% else %}<a href="/returns/{{ h.return_id }}">{{ t("common.event_return") }} · {{ h.reference }}</a>{% endif %}</td>
+    <td data-label="{{ t('nav.employees') }}">{% if h.employee_id %}<a href="/employees/{{ h.employee_id }}">{{ h.employee_name }}</a>{% endif %}</td>
+    <td data-label="{{ t('common.condition') }}">{% if h.condition %}{{ ui.condition_badge(h.condition) }}{% endif %}</td>
+    <td data-label="{{ t('common.by') }}">{{ h.by_name }}</td>
+    <td data-label="{{ t('common.note') }}">{{ h.note }}</td>
+  </tr>
+  {% endfor %}
+{% endcall %}
+{% endcall %}
+{% endblock %}

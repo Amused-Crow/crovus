@@ -1,0 +1,33 @@
+{#- Eigenaar: FE2. Alleen paginaspecifieke hulpjes; algemene componenten staan in components/ui.html (FE1). -#}
+{% macro type_name(builtin_key, name) %}{% if builtin_key %}{{ t("asset_type." ~ builtin_key) }}{% else %}{{ name }}{% endif %}{% endmacro %}
+
+{#- Keuzelijst met vertaalde waarden: label = t(prefix ~ "." ~ waarde). Zelfde markup als ui.select. -#}
+{% macro enum_select(name, label, values, prefix, value=none, placeholder=none, error=none, id=none, attrs="") -%}
+{%- set fid = id or ("f-" ~ name) -%}
+<div class="field{% if error %} has-error{% endif %}">
+  <label class="field-label" for="{{ fid }}">{{ label }}</label>
+  <select class="select" id="{{ fid }}" name="{{ name }}"{{ attrs|safe }}>
+    {%- if placeholder is not none %}<option value="">{{ placeholder }}</option>{% endif %}
+    {%- for v in values %}<option value="{{ v }}"{% if value is not none and v|string == value|string %} selected{% endif %}>{{ t(prefix ~ v) }}</option>{% endfor %}
+  </select>
+  {%- if error %}<p class="field-error" id="{{ fid }}-err">{{ t(error) }}</p>{% endif %}
+</div>
+{%- endmacro %}
+
+{#- Keuzelijst met assettypes (standaardtypes vertaald). -#}
+{% macro type_select(name, label, types, value=none, placeholder=none, error=none, id=none, required=false, attrs="") -%}
+{%- set fid = id or ("f-" ~ name) -%}
+<div class="field{% if error %} has-error{% endif %}">
+  <label class="field-label" for="{{ fid }}">{{ label }}{% if required %}<span class="req" aria-hidden="true">*</span>{% endif %}</label>
+  <select class="select" id="{{ fid }}" name="{{ name }}"{% if required %} required{% endif %}{{ attrs|safe }}>
+    {%- if placeholder is not none %}<option value="">{{ placeholder }}</option>{% endif %}
+    {%- for ty in types %}<option value="{{ ty.id }}"{% if value is not none and ty.id|string == value|string %} selected{% endif %}>{{ type_name(ty.builtin_key, ty.name) }}</option>{% endfor %}
+  </select>
+  {%- if error %}<p class="field-error" id="{{ fid }}-err">{{ t(error) }}</p>{% endif %}
+</div>
+{%- endmacro %}
+
+{#- Foutmelding bovenaan een formulier (errors._form is een i18n-sleutel). -#}
+{% macro form_error(errors) -%}
+{%- if errors and errors._form %}<div class="alert is-error" role="alert"><div>{{ t(errors._form) }}</div></div>{% endif -%}
+{%- endmacro %}

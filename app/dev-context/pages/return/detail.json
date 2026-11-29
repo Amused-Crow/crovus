@@ -1,0 +1,73 @@
+{
+ "lang": "nl",
+ "langs": [
+  "de",
+  "en",
+  "nl"
+ ],
+ "user": {
+  "id": 1,
+  "username": "admin",
+  "display_name": "Marc de Vries",
+  "role": "admin"
+ },
+ "csrf": "dev-csrf",
+ "version": "0.1.0",
+ "nav": "return",
+ "ret": {
+  "id": 5,
+  "reference": "R-1B2C3D4E",
+  "employee_id": 6,
+  "employee_name": "Lotte Visser",
+  "received_by_name": "Marc de Vries",
+  "returned_at": "2026-11-21T16:00:00Z",
+  "lang": "nl",
+  "item_count": 1,
+  "document_id": 22,
+  "note": ""
+ },
+ "items": [
+  {
+   "id": 1,
+   "issue_item_id": 31,
+   "asset_id": 1,
+   "type_name": "Laptop",
+   "type_builtin_key": "laptop",
+   "brand": "Dell",
+   "model": "Latitude 5440",
+   "serial_number": "SN-8F3K21",
+   "asset_tag": "A-0001",
+   "condition": "good",
+   "note": ""
+  }
+ ],
+ "document": {
+  "id": 22,
+  "issue_id": null,
+  "return_id": 5,
+  "file_path": "z",
+  "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "status": "signed_paper_scan",
+  "scan_path": "s",
+  "scan_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "created_at": "2026-11-21T16:00:00Z",
+  "updated_at": "2026-11-21T16:00:00Z",
+  "reference": "R-1B2C3D4E",
+  "employee_id": 6,
+  "employee_name": "Lotte Visser"
+ },
+ "employee": {
+  "id": 6,
+  "source": "entra",
+  "external_id": "g3",
+  "employee_number": "10101",
+  "name": "Lotte Visser",
+  "email": "lotte@example.com",
+  "department": "Keuken",
+  "preferred_lang": "nl",
+  "enabled": false,
+  "removed_at": "2026-11-10T06:00:00Z",
+  "last_seen_at": "2026-11-09T06:00:00Z",
+  "open_items": 2
+ }
+}

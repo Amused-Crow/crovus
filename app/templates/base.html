@@ -1,0 +1,102 @@
+{#- Eigenaar: FE1. Shell voor alle ingelogde pagina's (SPEC §6). Blokken: title, content, scripts (extra JS van /static).
+    Navigatie per rol: readonly < issuer < admin. Globale context: SPEC §6.2. -#}
+{% import "components/ui.html" as ui -%}
+{%- set role = user.role if user else "readonly" -%}
+{%- set can_issue = role in ["issuer", "admin"] -%}
+{%- set is_admin = role == "admin" -%}
+{%- macro nav_link(key, href, icon_name) -%}
+<li><a class="nav-link" href="{{ href }}"{% if nav == key %} aria-current="page"{% endif %}>{{ ui.icon(icon_name) }}<span>{{ t("nav." ~ key) }}</span></a></li>
+{%- endmacro -%}
+<!doctype html>
+<html lang="{{ lang or 'en' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="htmx-config" content='{"allowEval":false,"includeIndicatorStyles":false,"responseHandling":[{"code":"204","swap":false},{"code":".*","swap":true}]}'>
+<meta name="csrf-token" content="{{ csrf }}">
+<title>{% block title %}{{ t("app.name") }}{% endblock %}</title>
+<link rel="preload" href="/static/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" href="/static/img/logo-dark.png?v=2">
+<link rel="stylesheet" href="/static/css/app.css?v=6">
+<script src="/static/js/htmx.min.js" defer></script>
+<script src="/static/js/app.js" defer></script>
+<script src="/static/js/scan.js" defer></script>
+<script src="/static/js/signature.js" defer></script>
+{% block scripts %}{% endblock %}
+</head>
+<body hx-boost="true" hx-headers='{"X-CSRF-Token":"{{ csrf }}"}' hx-indicator="#progress">
+<a class="skip-link" href="#main">{{ t("nav.skip_to_content") }}</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<div class="shell">
+  <header class="topbar">
+    <button class="btn btn-ghost btn-icon" type="button" popovertarget="sidebar" aria-controls="sidebar" aria-label="{{ t('nav.menu') }}" title="{{ t('nav.menu') }}">{{ ui.icon("menu") }}</button>
+    <a class="wordmark" href="/"><picture><source srcset="/static/img/logo-dark.png?v=2" media="(prefers-color-scheme: dark)"><img class="wordmark-logo" src="/static/img/logo-light.png?v=2" alt="AmusedCrow" width="28" height="28"></picture>{{ t("app.name") }}</a>
+    {%- if can_issue and nav != "issue" %}
+    <div class="topbar-actions">
+      {{ ui.button(t("nav.issue"), href="/issue/new", size="sm", icon="package-plus") }}
+    </div>
+    {%- endif %}
+  </header>
+
+  <nav class="sidebar" id="sidebar" popover aria-label="{{ t('nav.main') }}">
+    <div class="sidebar-head"><a class="wordmark" href="/"><picture><source srcset="/static/img/logo-dark.png?v=2" media="(prefers-color-scheme: dark)"><img class="wordmark-logo" src="/static/img/logo-light.png?v=2" alt="AmusedCrow" width="28" height="28"></picture>{{ t("app.name") }}</a></div>
+    {%- if can_issue %}
+    <div class="nav-actions">
+      <a class="nav-action is-primary" href="/issue/new"{% if nav == "issue" %} aria-current="page"{% endif %}>{{ ui.icon("package-plus") }}<span>{{ t("nav.issue") }}</span></a>
+      <a class="nav-action" href="/return/new"{% if nav == "return" %} aria-current="page"{% endif %}>{{ ui.icon("undo-2") }}<span>{{ t("nav.return") }}</span></a>
+    </div>
+    {%- endif %}
+    <ul class="nav-list">
+      {{ nav_link("dashboard", "/", "layout-dashboard") }}
+      {{ nav_link("assets", "/assets", "package") }}
+      {{ nav_link("employees", "/employees", "users") }}
+      {{ nav_link("documents", "/documents", "file-text") }}
+    </ul>
+    {%- if is_admin %}
+    <ul class="nav-list">
+      {{ nav_link("settings", "/settings", "settings") }}
+      {{ nav_link("audit", "/audit", "scroll-text") }}
+    </ul>
+    {%- endif %}
+
+    <div class="account">
+      {%- if user %}
+      <div class="account-who">
+        <span class="avatar" aria-hidden="true">{{ (user.display_name or user.username)[:1]|upper }}</span>
+        <span class="account-text"><span class="account-name">{{ user.display_name or user.username }}</span><span class="account-role">{{ t("role." ~ user.role) }}</span></span>
+        {% if login_required %}<form method="post" action="/logout" hx-boost="false">
+          {{ ui.csrf_field() }}
+          {{ ui.button(t("nav.logout"), variant="ghost", size="sm", icon="log-out", icon_only=true) }}
+        </form>{% endif %}
+      </div>
+      {%- endif %}
+      <div class="account-row">
+        {%- if langs and langs|length > 1 %}
+        <form method="post" action="/lang" hx-boost="false">
+          {{ ui.csrf_field() }}
+          <fieldset class="lang-switch">
+            <legend class="sr-only">{{ t("nav.language") }}</legend>
+            {%- for l in langs %}<button type="submit" name="lang" value="{{ l }}" lang="{{ l }}" aria-pressed="{{ 'true' if l == lang else 'false' }}">{{ l|upper }}</button>{% endfor %}
+          </fieldset>
+        </form>
+        {%- endif %}
+      </div>
+    </div>
+  </nav>
+
+  <div class="banners">
+    {%- if not login_required %}<p class="banner is-error">{{ ui.icon("shield-alert") }}<span>{{ t("open_mode.warning") }}{% if user and user.role == "admin" %} <a href="/settings/users">{{ t("open_mode.settings_link") }}</a>{% endif %}</span></p>{% endif %}
+    {%- if banner and banner.sync_failed_at %}<p class="banner">{{ ui.icon("wifi-off") }}<span>{% if banner.sync_failed_at == "—" %}{{ t("error.sync_failed_never") }}{% else %}{{ t("error.sync_failed", datetime=banner.sync_failed_at) }}{% endif %}</span></p>{% endif %}
+    {%- if banner and banner.no_tls %}<p class="banner is-error">{{ ui.icon("shield-alert") }}<span>{{ t("common.warn_no_tls") }}</span></p>{% endif %}
+    {%- if banner and banner.no_backup %}<p class="banner">{{ ui.icon("triangle-alert") }}<span>{{ t("common.warn_no_backup") }}</span></p>{% endif %}
+    {%- if banner and banner.no_company %}<p class="banner is-error">{{ ui.icon("triangle-alert") }}<span>{{ t("common.warn_no_company") }}{% if user and user.role == "admin" %} <a href="/settings/general">{{ t("nav.settings") }}</a>{% endif %}</span></p>{% endif %}
+  </div>
+
+  <main class="main" id="main" tabindex="-1">
+    <div class="content">{% block content %}{% endblock %}</div>
+  </main>
+</div>
+<div class="toasts" id="flash" aria-live="polite">{% include "components/flash.html" %}</div>
+</body>
+</html>

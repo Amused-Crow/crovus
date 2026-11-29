@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% import "pages/_macros.html" as m %}
+{% block title %}{{ t("settings.tab_agreements") }}{% endblock %}
+{% block content %}
+{% call ui.page_header((agreement.name ~ " · v" ~ agreement.version) if readonly else t("settings.new_version_title"), lead=t("settings.agreement_kind_" ~ kind) ~ " · " ~ t("lang." ~ lang), back_href="/settings/agreements", back_label=t("settings.tab_agreements")) %}
+  {% if readonly %}{{ ui.button(t("settings.new_version"), href="/settings/agreements/new?kind=" ~ kind ~ "&lang=" ~ lang ~ "&from=" ~ agreement.id, icon="copy-plus") }}{% endif %}
+{% endcall %}
+<div class="grid-2">
+<form class="form card" method="post" action="/settings/agreements"><div class="card-body form">
+  {{ ui.csrf_field() }}
+  <input type="hidden" name="kind" value="{{ kind }}">
+  <input type="hidden" name="lang" value="{{ lang }}">
+  {{ m.form_error(errors) }}
+  {{ ui.field("name", t("common.name"), name, required=true, error=errors.name, attrs=({"readonly": true} if readonly else {"autofocus": true})) }}
+  {{ ui.textarea("body", t("settings.agreement_text"), body, required=true, error=errors.body, rows=22, attrs=({"readonly": true, "class": "mono"} if readonly else {"class": "mono"})) }}
+  {% if not readonly %}
+  <div class="btn-row">{{ ui.button(t("settings.save_version")) }}{{ ui.button(t("common.cancel"), href="/settings/agreements", variant="secondary") }}</div>
+  <p class="field-hint">{{ t("settings.version_hint") }}</p>
+  {% endif %}
+</div></form>
+{% call ui.card(t("settings.formatting")) %}
+  <p class="field-hint">{{ t("settings.formatting_hint") }}</p>
+  <table class="table fmt-table">
+    <thead><tr><th>{{ t("settings.fmt_type") }}</th><th>{{ t("settings.fmt_result") }}</th></tr></thead>
+    <tbody>
+      <tr><td><code class="mono">**{{ t("settings.fmt_bold") }}**</code></td><td><strong>{{ t("settings.fmt_bold") }}</strong></td></tr>
+      <tr><td><code class="mono">*{{ t("settings.fmt_italic") }}*</code></td><td><em>{{ t("settings.fmt_italic") }}</em></td></tr>
+      <tr><td><code class="mono"># / ## / ###</code></td><td>{{ t("settings.fmt_heading") }}</td></tr>
+      <tr><td><code class="mono">- …</code> / <code class="mono">1. …</code></td><td>{{ t("settings.fmt_list") }}</td></tr>
+      <tr><td><code class="mono">&gt; …</code></td><td>{{ t("settings.fmt_quote") }}</td></tr>
+      <tr><td><code class="mono">---</code></td><td>{{ t("settings.fmt_rule") }}</td></tr>
+      <tr><td><code class="mono">| a | b |</code></td><td>{{ t("settings.fmt_table") }}</td></tr>
+    </tbody>
+  </table>
+{% endcall %}
+{% call ui.card(t("settings.placeholders")) %}
+  <p class="field-hint">{{ t("settings.placeholders_hint") }}</p>
+  <ul class="plain-list">{% for p in placeholders %}<li><code class="mono">{{ "{{" ~ p ~ "}}" }}</code></li>{% endfor %}</ul>
+{% endcall %}
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% import "components/ui.html" as ui %}
+<div id="audit-rows">
+<p class="muted small" aria-live="polite">{{ t("common.results", n=total) }}</p>
+{% call ui.table([t("common.date"), t("audit.user"), t("audit.action"), t("audit.entity"), t("audit.details")], empty=not entries, empty_title=t("audit.none"), empty_icon="scroll-text") %}
+  {% for e in entries %}
+  <tr>
+    <td>{{ e.at|datetime }}</td>
+    <td data-label="{{ t('audit.user') }}">{{ e.username }}</td>
+    <td data-label="{{ t('audit.action') }}" >{% set ak = "audit_action." ~ e.action %}{% set at = t(ak) %}{{ e.action if at == ak else at }}<div class="cell-sub mono">{{ e.action }}</div></td>
+    <td data-label="{{ t('audit.entity') }}">{{ e.entity }}{% if e.entity_id %} #{{ e.entity_id }}{% endif %}</td>
+    <td data-label="{{ t('audit.details') }}" class="mono small">{{ e.details if e.details != "{}" else "" }}</td>
+  </tr>
+  {% endfor %}
+{% endcall %}
+{{ ui.pagination(page, pages, "/audit?entity=" ~ ((filter.entity or "")|urlencode) ~ "&username=" ~ ((filter.username or "")|urlencode) ~ "&from=" ~ (filter.from or "") ~ "&to=" ~ (filter.to or ""), t("common.previous"), t("common.next"), t("common.page_of", n=page, total=pages), "#audit-rows") }}
+</div>

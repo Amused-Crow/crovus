@@ -1,0 +1,330 @@
+{#- Eigenaar: FE1. Componenten (macro's) van het designsysteem. Gebruik: {% import "components/ui.html" as ui %}
+    Regels: componenten hebben geen eigen teksten; labels komen als parameter binnen (al vertaald met t()).
+    Uitzonderingen: status-badges vertalen hun vaste status-sleutel zelf, en `error`-parameters zijn i18n-sleutels
+    (zoals in `errors`, SPEC §6.1). Macro's zien de paginacontext (csrf, lang).
+    Voorbeelden van alles: /_dev/components/styleguide.html -#}
+
+{#- Icoon uit /static/img/icons.svg (Lucide). label = toegankelijke naam; zonder label is het decoratief. -#}
+{% macro _ico(name, label=none, size=none) -%}
+<svg class="icon{% if size %} icon-{{ size }}{% endif %}"{% if label %} role="img" aria-label="{{ label }}"{% else %} aria-hidden="true"{% endif %} focusable="false"><use href="/static/img/icons.svg#{{ name }}"></use></svg>
+{%- endmacro %}
+{% macro icon(name, label=none, size=none) %}{{ _ico(name, label, size) }}{% endmacro %}
+
+{%- macro _attrs(attrs) -%}
+{%- for k, v in attrs|items %} {{ k }}{% if v is not true %}="{{ v }}"{% endif %}{% endfor -%}
+{%- endmacro %}
+
+{#- CSRF-veld voor elk POST-formulier. -#}
+{% macro csrf_field() -%}
+<input type="hidden" name="_csrf" value="{{ csrf }}">
+{%- endmacro %}
+
+{#- Knop of link-als-knop.
+    variant: primary | secondary | ghost | danger | link;  size: none | "sm" | "lg"
+    href gezet = <a>. type="submit" krijgt hx-disabled-elt="this" en een laadspinner tijdens htmx-verzoeken.
+    icon_only=true: alleen icoon, label wordt aria-label. icon_after=true: icoon na het label (bv. "Volgende"). attrs: extra attributen, bv. {"hx-get": "/x", "form": "f1"}. -#}
+{% macro button(label, variant="primary", type="submit", icon=none, href=none, size=none, name=none, value=none,
+                disabled=false, block=false, icon_only=false, icon_after=false, id=none, attrs={}) -%}
+{%- set cls = "btn btn-" ~ variant ~ (" btn-" ~ size if size else "") ~ (" btn-block" if block else "") ~ (" btn-icon" if icon_only else "") -%}
+{%- if href -%}
+<a class="{{ cls }}" href="{{ href }}"{% if id %} id="{{ id }}"{% endif %}{% if icon_only %} aria-label="{{ label }}" title="{{ label }}"{% endif %}{{ _attrs(attrs) }}>
+{%- if icon and not icon_after %}{{ _ico(icon) }}{% endif %}{% if not icon_only %}<span>{{ label }}</span>{% endif %}{% if icon and icon_after %}{{ _ico(icon) }}{% endif %}</a>
+{%- else -%}
+<button class="{{ cls }}" type="{{ type }}"{% if id %} id="{{ id }}"{% endif %}{% if name %} name="{{ name }}"{% endif %}{% if value is not none %} value="{{ value }}"{% endif %}{% if disabled %} disabled{% endif %}{% if type == "submit" %} hx-disabled-elt="this"{% endif %}{% if icon_only %} aria-label="{{ label }}" title="{{ label }}"{% endif %}{{ _attrs(attrs) }}>
+{%- if type == "submit" %}<span class="spinner" aria-hidden="true"></span>{% endif -%}
+{%- if icon and not icon_after %}<span class="btn-icon-slot">{{ _ico(icon) }}</span>{% endif %}{% if not icon_only %}<span>{{ label }}</span>{% endif %}{% if icon and icon_after %}<span class="btn-icon-slot">{{ _ico(icon) }}</span>{% endif %}</button>
+{%- endif -%}
+{%- endmacro %}
+
+{#- Formulierveld met label, hint en fout.
+    error = i18n-sleutel (uit `errors`), hint = vertaalde tekst. type: text | email | number | date | password | search | tel ...
+    attrs: extra attributen op de <input>, bv. {"autofocus": true, "inputmode": "numeric"}. -#}
+{% macro field(name, label, value="", type="text", error=none, hint=none, required=false, placeholder=none,
+               autocomplete=none, id=none, attrs={}) -%}
+{%- set fid = id or ("f-" ~ name) -%}
+<div class="field{% if error %} has-error{% endif %}">
+  <label class="field-label" for="{{ fid }}">{{ label }}{% if required %}<span class="req" aria-hidden="true">*</span>{% endif %}</label>
+  <input class="input" id="{{ fid }}" name="{{ name }}" type="{{ type }}"{% if value is not none and value != "" %} value="{{ value }}"{% endif %}{% if required %} required{% endif %}{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if autocomplete %} autocomplete="{{ autocomplete }}"{% endif %}{% if error %} aria-invalid="true"{% endif %}{% if hint or error %} aria-describedby="{% if hint %}{{ fid }}-hint{% endif %}{% if error %} {{ fid }}-err{% endif %}"{% endif %}{{ _attrs(attrs) }}>
+  {%- if hint %}<p class="field-hint" id="{{ fid }}-hint">{{ hint }}</p>{% endif %}
+  {%- if error %}<p class="field-error" id="{{ fid }}-err">{{ _ico("circle-alert") }}<span>{{ t(error) }}</span></p>{% endif %}
+</div>
+{%- endmacro %}
+
+{#- Keuzelijst. options: lijst van [waarde, label]-paren. placeholder = lege eerste optie. -#}
+{% macro select(name, label, options, value=none, error=none, hint=none, required=false, placeholder=none, id=none, attrs={}) -%}
+{%- set fid = id or ("f-" ~ name) -%}
+<div class="field{% if error %} has-error{% endif %}">
+  <label class="field-label" for="{{ fid }}">{{ label }}{% if required %}<span class="req" aria-hidden="true">*</span>{% endif %}</label>
+  <select class="select" id="{{ fid }}" name="{{ name }}"{% if required %} required{% endif %}{% if error %} aria-invalid="true"{% endif %}{% if hint or error %} aria-describedby="{% if hint %}{{ fid }}-hint{% endif %}{% if error %} {{ fid }}-err{% endif %}"{% endif %}{{ _attrs(attrs) }}>
+    {%- if placeholder is not none %}<option value="">{{ placeholder }}</option>{% endif %}
+    {%- for opt in options %}<option value="{{ opt[0] }}"{% if value is not none and opt[0]|string == value|string %} selected{% endif %}>{{ opt[1] }}</option>{% endfor %}
+  </select>
+  {%- if hint %}<p class="field-hint" id="{{ fid }}-hint">{{ hint }}</p>{% endif %}
+  {%- if error %}<p class="field-error" id="{{ fid }}-err">{{ _ico("circle-alert") }}<span>{{ t(error) }}</span></p>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro textarea(name, label, value="", error=none, hint=none, required=false, rows=3, placeholder=none, id=none, attrs={}) -%}
+{%- set fid = id or ("f-" ~ name) -%}
+<div class="field{% if error %} has-error{% endif %}">
+  <label class="field-label" for="{{ fid }}">{{ label }}{% if required %}<span class="req" aria-hidden="true">*</span>{% endif %}</label>
+  <textarea class="textarea" id="{{ fid }}" name="{{ name }}" rows="{{ rows }}"{% if required %} required{% endif %}{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if error %} aria-invalid="true" aria-describedby="{{ fid }}-err"{% elif hint %} aria-describedby="{{ fid }}-hint"{% endif %}{{ _attrs(attrs) }}>{{ value or "" }}</textarea>
+  {%- if hint %}<p class="field-hint" id="{{ fid }}-hint">{{ hint }}</p>{% endif %}
+  {%- if error %}<p class="field-error" id="{{ fid }}-err">{{ _ico("circle-alert") }}<span>{{ t(error) }}</span></p>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro checkbox(name, label, checked=false, value="1", id=none, attrs={}) -%}
+<label class="check"><input type="checkbox" name="{{ name }}" value="{{ value }}"{% if id %} id="{{ id }}"{% endif %}{% if checked %} checked{% endif %}{{ _attrs(attrs) }}><span>{{ label }}</span></label>
+{%- endmacro %}
+
+{#- Badge. tone: success | accent | warning | danger | neutral -#}
+{% macro badge(text, tone="neutral") -%}
+<span class="badge is-{{ tone }}">{{ text }}</span>
+{%- endmacro %}
+
+{#- Assetstatus: available | issued | defective | retired | lost -#}
+{% macro status_badge(status) -%}
+{{ badge(t("asset_status." ~ status), {"available": "success", "issued": "accent", "defective": "warning", "retired": "neutral", "lost": "danger"}[status] or "neutral") }}
+{%- endmacro %}
+
+{#- Documentstatus: pending | signed_screen | signed_paper | signed_paper_scan -#}
+{% macro doc_badge(status) -%}
+{{ badge(t("doc_status." ~ status), {"pending": "warning", "signed_screen": "success", "signed_paper": "success", "signed_paper_scan": "success"}[status] or "neutral") }}
+{%- endmacro %}
+
+{#- Conditie: good | damaged | defective | missing -#}
+{% macro condition_badge(condition) -%}
+{{ badge(t("condition." ~ condition), {"good": "success", "damaged": "warning", "defective": "warning", "missing": "danger"}[condition] or "neutral") }}
+{%- endmacro %}
+
+{#- Medewerkerstatus: active | left | left_with_items -#}
+{% macro employee_badge(status) -%}
+{{ badge(t("employee_status." ~ status), {"active": "success", "left": "neutral", "left_with_items": "danger"}[status] or "neutral") }}
+{%- endmacro %}
+
+{#- Paginakop. back_href/back_label: terug-link erboven. Acties via call-blok:
+    {% call ui.page_header(t("assets.title"), lead=...) %}{{ ui.button(...) }}{% endcall %} -#}
+{% macro page_header(title, lead=none, back_href=none, back_label=none) -%}
+<header class="page-header">
+  <div class="page-header-text">
+    {%- if back_href %}<a class="back-link" href="{{ back_href }}">{{ _ico("chevron-left", size=16) }}{{ back_label }}</a>{% endif %}
+    <h1>{{ title }}</h1>
+    {%- if lead %}<p>{{ lead }}</p>{% endif %}
+  </div>
+  {%- if caller is defined %}<div class="page-header-actions">{{ caller() }}</div>{% endif %}
+</header>
+{%- endmacro %}
+
+{#- Kaart. Inhoud via call-blok. flush=true: geen binnenruimte (voor een tabel). featured=true: accentrand. -#}
+{% macro card(title=none, flush=false, featured=false, id=none) -%}
+<section class="card{% if featured %} is-featured{% endif %}"{% if id %} id="{{ id }}"{% endif %}{% if title %} aria-labelledby="{{ id or title|lower|replace(' ', '-') }}-h"{% endif %}>
+  {%- if title %}<div class="card-head"><h2 id="{{ id or title|lower|replace(' ', '-') }}-h">{{ title }}</h2></div>{% endif %}
+  <div class="card-body{% if flush %} is-flush{% endif %}">{{ caller() }}</div>
+</section>
+{%- endmacro %}
+
+{#- Sleutel/waarde-lijst. items: lijst van [label, waarde]; waarde none/leeg toont "—". -#}
+{% macro meta_list(items) -%}
+<dl class="meta">{% for it in items %}<dt>{{ it[0] }}</dt><dd>{{ it[1] if it[1] is not none and it[1] != "" else "—" }}</dd>{% endfor %}</dl>
+{%- endmacro %}
+
+{#- Aantal (dashboard). tone="attention" laat afwijkingen opvallen; href maakt het een link. -#}
+{% macro stat(label, value, href=none, tone=none) -%}
+<{{ "a" if href else "div" }} class="stat{% if tone %} is-{{ tone }}{% endif %}"{% if href %} href="{{ href }}"{% endif %}>
+  <span class="stat-label">{{ label }}</span><span class="stat-value">{{ value }}</span>
+</{{ "a" if href else "div" }}>
+{%- endmacro %}
+
+{#- Lege staat: wat is er (niet) en wat kun je nu doen. -#}
+{% macro empty_state(title, text=none, icon_name="inbox", action_label=none, action_href=none) -%}
+<div class="empty">
+  <span class="empty-icon">{{ _ico(icon_name) }}</span>
+  <h3>{{ title }}</h3>
+  {%- if text %}<p>{{ text }}</p>{% endif %}
+  {%- if action_label and action_href %}{{ button(action_label, href=action_href, variant="secondary", icon="plus") }}{% endif %}
+</div>
+{%- endmacro %}
+
+{#- Tabel met lege staat. Rijen via call-blok (alleen aangeroepen als empty=false).
+    headers: lijst van labels, of [label, "num"|"actions"] voor rechts uitlijnen.
+    stack=true: op telefoon wordt elke rij een blok; zet dan data-label="..." op de <td>'s (behalve de eerste).
+    tbody_id: doel voor htmx-swaps van _rows.html. -#}
+{% macro table(headers, empty=false, empty_title="", empty_text=none, empty_icon="inbox", empty_action_label=none,
+               empty_action_href=none, tbody_id=none, caption=none, stack=true) -%}
+<div class="table-wrap">
+<table class="table{% if stack %} is-stack{% endif %}">
+  {%- if caption %}<caption>{{ caption }}</caption>{% endif %}
+  <thead><tr>{% for h in headers %}{% if h is string %}<th scope="col">{{ h }}</th>{% else %}<th scope="col" class="is-{{ h[1] }}">{{ h[0] }}</th>{% endif %}{% endfor %}</tr></thead>
+  <tbody{% if tbody_id %} id="{{ tbody_id }}"{% endif %}>
+  {%- if empty %}<tr><td class="is-empty" colspan="{{ headers|length }}">{{ empty_state(empty_title, empty_text, empty_icon, empty_action_label, empty_action_href) }}</td></tr>
+  {%- else %}{{ caller() }}{% endif %}
+  </tbody>
+</table>
+</div>
+{%- endmacro %}
+
+{#- Paginering. url = huidige lijst-URL zonder page (mag al ?q=... bevatten).
+    summary: bv. t("common.page_of", n=page, total=pages). target: htmx-doel (bv. "#rows") voor swap zonder herladen. -#}
+{% macro pagination(page, pages, url, prev_label, next_label, summary=none, target=none) -%}
+{%- if pages > 1 -%}
+{%- set sep = "&" if "?" in url else "?" -%}
+<nav class="pager" aria-label="{{ summary or '' }}">
+  <span>{{ summary or "" }}</span>
+  <span class="pager-links">
+    {%- if page > 1 %}{{ button(prev_label, href=url ~ sep ~ "page=" ~ (page - 1), variant="secondary", size="sm", icon="chevron-left", attrs=({"hx-target": target, "hx-select": target, "hx-swap": "outerHTML", "hx-push-url": "true"} if target else {})) }}
+    {%- else %}<span class="btn btn-secondary btn-sm" aria-disabled="true">{{ _ico("chevron-left") }}<span>{{ prev_label }}</span></span>{% endif %}
+    {%- if page < pages %}{{ button(next_label, href=url ~ sep ~ "page=" ~ (page + 1), variant="secondary", size="sm", icon="chevron-right", icon_after=true, attrs=({"hx-target": target, "hx-select": target, "hx-swap": "outerHTML", "hx-push-url": "true"} if target else {})) }}
+    {%- else %}<span class="btn btn-secondary btn-sm" aria-disabled="true"><span>{{ next_label }}</span>{{ _ico("chevron-right") }}</span>{% endif %}
+  </span>
+</nav>
+{%- endif -%}
+{%- endmacro %}
+
+{#- Live zoeken (typen = zoeken na 300 ms). url: GET-route; target: element dat de resultaten krijgt (bv. "#rows").
+    Werkt ook zonder JS als onderdeel van een <form method="get">. -#}
+{% macro search_input(name, label, url, target, value="", placeholder=none, autofocus=false, id=none, push_url=true) -%}
+{%- set fid = id or ("f-" ~ name) -%}
+<div class="field">
+  <label class="field-label" for="{{ fid }}">{{ label }}</label>
+  <div class="search">
+    {{ _ico("search") }}
+    <input class="input" id="{{ fid }}" type="search" name="{{ name }}" value="{{ value or '' }}" autocomplete="off" spellcheck="false"
+      {%- if placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if autofocus %} autofocus{% endif %}
+      hx-get="{{ url }}" hx-trigger="input changed delay:300ms, search" hx-target="{{ target }}" hx-indicator="#{{ fid }}-spin"{% if push_url %} hx-push-url="true"{% endif %} hx-sync="this:replace">
+    <span class="spinner htmx-indicator" id="{{ fid }}-spin" aria-hidden="true"></span>
+  </div>
+</div>
+{%- endmacro %}
+
+{#- Scanveld voor een USB/Bluetooth-scanner (toetsenbord-wedge). Altijd autofocus.
+    Enter (scanner of hand) → static/js/scan.js POST naar post_url met {name: code, _csrf} via htmx en zet het
+    antwoord in target (swap, standaard beforeend). Werkt binnen een groter formulier zonder dat te versturen.
+    Een fout-fragment (macro scan_error) komt onder het veld in plaats van in target.
+    mode: "issue"  — code al in de lijst (rij met data-codes) → rij oplichten, geen POST, dup_text tonen;
+          "return" — code in de lijst → checkbox in die rij aanvinken, geen POST; anders POST.
+    ready_text/idle_text: status naast het veld ("Klaar om te scannen" / "Klik hier om te scannen").
+    added_text: melding na toevoegen; {name} wordt vervangen door data-scan-label van de nieuwe rij.
+    Camera: knop (verborgen tot scan.js ziet dat de browser een camera kan openen) opent een venster met de
+    achtercamera; een gelezen code gaat dezelfde weg als een scannercode. -#}
+{% macro scan_input(name, label, post_url, target, swap="beforeend", mode="issue", placeholder=none, hint=none,
+                    ready_text=none, idle_text=none, added_text=none, dup_text=none, id=none) -%}
+{%- set fid = id or ("scan-" ~ name) -%}
+<div class="scan" data-scan-wrap>
+  <label class="scan-label" for="{{ fid }}">{{ label }}</label>
+  <div class="scan-box">
+    {{ _ico("scan-barcode") }}
+    <input class="scan-input" id="{{ fid }}" type="text" name="{{ name }}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" autofocus
+      data-scan data-scan-url="{{ post_url }}" data-scan-target="{{ target }}" data-scan-swap="{{ swap }}" data-scan-mode="{{ mode }}"
+      {%- if added_text %} data-scan-added="{{ added_text }}"{% endif %}{% if dup_text %} data-scan-dup="{{ dup_text }}"{% endif %}
+      {%- if placeholder %} placeholder="{{ placeholder }}"{% endif %} aria-describedby="{{ fid }}-msg{% if hint %} {{ fid }}-hint{% endif %}">
+    <span class="spinner" aria-hidden="true"></span>
+    {%- if ready_text or idle_text %}<span class="scan-state" aria-hidden="true"><span class="when-ready">{{ ready_text }}</span><span class="when-idle">{{ idle_text }}</span></span>{% endif %}
+  </div>
+  {{ button(t("common.camera_scan"), variant="secondary", type="button", icon="scan-barcode", attrs={"data-scan-camera": fid, "hidden": true}) }}
+  {%- if hint %}<p class="field-hint" id="{{ fid }}-hint">{{ hint }}</p>{% endif %}
+  <div class="scan-msg" id="{{ fid }}-msg" aria-live="assertive" aria-atomic="true"></div>
+  {% call modal(fid ~ "-cam", t("common.camera_title")) %}
+    <video class="scan-video" playsinline muted aria-hidden="true"></video>
+    <p class="field-hint" data-cam-msg data-cam-error="{{ t('common.camera_error') }}">{{ t("common.camera_hint") }}</p>
+  {% endcall %}
+</div>
+{%- endmacro %}
+
+{#- Fout-fragment voor een scan (gebruik in pages/*/_scan_error.html): {{ ui.scan_error(message) }} -#}
+{% macro scan_error(message) -%}
+<div class="is-error" role="alert" data-scan-error>{{ _ico("circle-alert") }}<span>{{ message }}</span></div>
+{%- endmacro %}
+
+{#- Handtekeningvak (static/js/signature.js). Zet bij versturen een PNG-data-URL in het verborgen veld `name`;
+    blokkeert versturen als required en leeg. Labels standaard uit common.sign_here / common.clear_signature /
+    error.signature_missing; overschrijfbaar. -#}
+{% macro signature_pad(name="signature", required=true, label=none, clear_label=none, required_message=none, hint=none, id=none) -%}
+{%- set fid = id or ("sig-" ~ name) -%}
+<div class="sig" data-signature{% if required %} data-required{% endif %}>
+  <div class="sig-head">
+    <span class="field-label" id="{{ fid }}-label">{{ label or t("common.sign_here") }}{% if required %}<span class="req" aria-hidden="true">*</span>{% endif %}</span>
+    {{ button(clear_label or t("common.clear_signature"), variant="ghost", type="button", size="sm", icon="eraser", attrs={"data-sig-clear": true}) }}
+  </div>
+  <div class="sig-frame">
+    <canvas id="{{ fid }}" tabindex="0" role="img" aria-labelledby="{{ fid }}-label"{% if hint %} aria-describedby="{{ fid }}-hint"{% endif %}></canvas>
+    <span class="sig-baseline" aria-hidden="true"></span>
+  </div>
+  <input type="hidden" name="{{ name }}" value="" data-sig-value>
+  {%- if hint %}<p class="field-hint" id="{{ fid }}-hint">{{ hint }}</p>{% endif %}
+  <p class="field-error" role="alert" data-sig-error hidden>{{ _ico("circle-alert") }}<span>{{ required_message or t("error.signature_missing") }}</span></p>
+</div>
+{%- endmacro %}
+
+{#- Stappen van een flow. steps: lijst van labels; current: 1-gebaseerd. label: toegankelijke naam (bv. t("issue.steps")).
+    Uitgifte: medewerker → items → overeenkomst → ondertekenen → klaar. Op telefoon alleen het label van de huidige stap. -#}
+{% macro stepper(steps, current, label=none) -%}
+<ol class="stepper"{% if label %} aria-label="{{ label }}"{% endif %}>
+  {%- for s in steps %}
+  <li class="step{% if loop.index < current %} is-done{% elif loop.index == current %} is-current{% endif %}"{% if loop.index == current %} aria-current="step"{% endif %}>
+    <span class="step-dot" aria-hidden="true">{% if loop.index < current %}{{ _ico("check") }}{% else %}{{ loop.index }}{% endif %}</span>
+    <span class="step-label">{{ s }}</span>
+  </li>
+  {%- endfor %}
+</ol>
+{%- endmacro %}
+
+{#- Melding als toast. kind: ok | warn | error. close_label standaard common.close.
+    ok verdwijnt na 6 s (app.js); warn/error blijven staan tot je ze sluit. -#}
+{% macro flash(kind, text, close_label=none) -%}
+<div class="toast is-{{ kind }}"{% if kind == "error" %} role="alert"{% else %} role="status"{% endif %} data-toast="{{ kind }}">
+  {{ _ico({"ok": "circle-check", "warn": "triangle-alert", "error": "circle-alert"}[kind] or "info") }}
+  <p class="toast-text">{{ text }}</p>
+  {{ button(close_label or t("common.close"), variant="ghost", type="button", size="sm", icon="x", icon_only=true, attrs={"data-dismiss": true}) }}
+</div>
+{%- endmacro %}
+
+{#- Melding binnen de pagina (niet zwevend). kind: ok | warn | error | info -#}
+{% macro alert(text, kind="info") -%}
+<div class="alert is-{{ kind }}"{% if kind == "error" %} role="alert"{% endif %}>{{ _ico({"ok": "circle-check", "warn": "triangle-alert", "error": "circle-alert", "info": "info"}[kind]) }}<div>{{ text }}</div></div>
+{%- endmacro %}
+
+{#- Bevestigingsvenster (native <dialog>, modaal, Esc sluit). Openen met ui.dialog_button(id, ...).
+    action: POST-URL; fields: extra verborgen velden {naam: waarde}. danger=true: rode bevestigknop.
+    Tekst onder de titel via `text`, of eigen inhoud via call-blok. -#}
+{% macro confirm(id, title, confirm_label, cancel_label, action, text=none, danger=false, fields={}, icon_name=none) -%}
+<dialog class="modal" id="{{ id }}" aria-labelledby="{{ id }}-title"{% if text %} aria-describedby="{{ id }}-text"{% endif %}>
+  <form method="post" action="{{ action }}">
+    {{ csrf_field() }}
+    {%- for k, v in fields|items %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+    <div class="modal-head">
+      <span class="modal-icon{% if danger %} is-danger{% endif %}">{{ _ico(icon_name or ("triangle-alert" if danger else "info")) }}</span>
+      <h2 id="{{ id }}-title">{{ title }}</h2>
+    </div>
+    <div class="modal-body">
+      {%- if text %}<p id="{{ id }}-text">{{ text }}</p>{% endif %}
+      {%- if caller is defined %}{{ caller() }}{% endif %}
+    </div>
+    <div class="modal-foot">
+      {{ button(cancel_label, variant="secondary", type="button", attrs={"data-dialog-close": true, "autofocus": true}) }}
+      {{ button(confirm_label, variant=("danger" if danger else "primary")) }}
+    </div>
+  </form>
+</dialog>
+{%- endmacro %}
+
+{#- Algemeen venster met eigen inhoud (call-blok), sluitknop rechtsboven. -#}
+{% macro modal(id, title, close_label=none) -%}
+<dialog class="modal" id="{{ id }}" aria-labelledby="{{ id }}-title">
+  <div class="modal-head">
+    <h2 id="{{ id }}-title">{{ title }}</h2>
+    {{ button(close_label or t("common.close"), variant="ghost", type="button", size="sm", icon="x", icon_only=true, attrs={"data-dialog-close": true}) }}
+  </div>
+  <div class="modal-body">{{ caller() }}</div>
+</dialog>
+{%- endmacro %}
+
+{#- Knop die een <dialog> opent (confirm/modal). -#}
+{% macro dialog_button(target_id, label, variant="secondary", icon=none, size=none) -%}
+{{ button(label, variant=variant, type="button", icon=icon, size=size, attrs={"data-dialog-open": target_id, "aria-haspopup": "dialog"}) }}
+{%- endmacro %}
+
+{#- Laadindicator. Met id als hx-indicator gebruiken (hx-indicator="#id"), of inline=true voor altijd zichtbaar. -#}
+{% macro loading(label, id=none, inline=false) -%}
+<span class="loading{% if not inline %} htmx-indicator{% endif %}"{% if id %} id="{{ id }}"{% endif %} role="status"><span class="spinner" aria-hidden="true"></span>{{ label }}</span>
+{%- endmacro %}

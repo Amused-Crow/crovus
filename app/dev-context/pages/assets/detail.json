@@ -1,0 +1,115 @@
+{
+ "lang": "nl",
+ "langs": [
+  "de",
+  "en",
+  "nl"
+ ],
+ "user": {
+  "id": 1,
+  "username": "admin",
+  "display_name": "Marc de Vries",
+  "role": "admin"
+ },
+ "csrf": "dev-csrf",
+ "version": "0.1.0",
+ "nav": "assets",
+ "asset": {
+  "id": 1,
+  "asset_type_id": 1,
+  "type_name": "Laptop",
+  "type_builtin_key": "laptop",
+  "brand": "Dell",
+  "model": "Latitude 5440",
+  "serial_number": "SN-8F3K21",
+  "imei": null,
+  "asset_tag": "A-0001",
+  "purchase_date": "2025-03-14",
+  "status": "issued",
+  "notes": "",
+  "created_at": "2025-03-14T09:00:00Z",
+  "updated_at": "2026-11-01T09:00:00Z",
+  "holder_employee_id": 3,
+  "holder_name": "Sanne Jansen"
+ },
+ "fields": [
+  {
+   "def": {
+    "id": 7,
+    "asset_type_id": 11,
+    "key": "length",
+    "label": "Lengte (m)",
+    "kind": "number",
+    "options": "",
+    "required": true,
+    "sort_order": 1
+   },
+   "value": "8.5"
+  },
+  {
+   "def": {
+    "id": 8,
+    "asset_type_id": 11,
+    "key": "seats",
+    "label": "Aantal roeiers",
+    "kind": "select",
+    "options": "1\n2\n4\n8",
+    "required": false,
+    "sort_order": 2
+   },
+   "value": "8"
+  },
+  {
+   "def": {
+    "id": 9,
+    "asset_type_id": 11,
+    "key": "carbon",
+    "label": "Carbon",
+    "kind": "bool",
+    "options": "",
+    "required": false,
+    "sort_order": 3
+   },
+   "value": "1"
+  }
+ ],
+ "history": [
+  {
+   "at": "2026-11-22T10:15:00Z",
+   "kind": "issue",
+   "issue_id": 11,
+   "return_id": null,
+   "reference": "I-7F3A9C21",
+   "employee_id": 3,
+   "employee_name": "Sanne Jansen",
+   "asset_id": 1,
+   "asset_label": "Dell Latitude 5440",
+   "condition": "good",
+   "note": "",
+   "by_name": "Marc de Vries",
+   "document_id": 21
+  },
+  {
+   "at": "2026-09-02T14:00:00Z",
+   "kind": "return",
+   "issue_id": null,
+   "return_id": 4,
+   "reference": "R-99AA11BB",
+   "employee_id": 4,
+   "employee_name": "Jörg Müller-Östergaard",
+   "asset_id": 1,
+   "asset_label": "Dell Latitude 5440",
+   "condition": "damaged",
+   "note": "Kras op deksel",
+   "by_name": "Marc de Vries",
+   "document_id": 19
+  }
+ ],
+ "statuses": [
+  "available",
+  "issued",
+  "defective",
+  "retired",
+  "lost"
+ ]
+}

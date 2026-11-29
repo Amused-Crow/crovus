@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% import "pages/_macros.html" as m %}
+{% block title %}{{ t("asset_types.title") }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t("asset_types.title"), back_href="/settings", back_label=t("settings.title")) }}
+<div class="grid-2">
+  {% call ui.card(flush=true) %}
+  {% call ui.table([t("common.name"), [t("asset_types.asset_count"), "num"]], stack=false) %}
+    {% for ty in types %}
+    <tr><td><a class="cell-main" href="/asset-types/{{ ty.id }}">{{ m.type_name(ty.builtin_key, ty.name) }}</a>{% if ty.builtin_key %} {{ ui.badge(t("asset_types.builtin")) }}{% endif %}</td><td class="is-num">{{ ty.asset_count }}</td></tr>
+    {% endfor %}
+  {% endcall %}
+  {% endcall %}
+  {% call ui.card(t("asset_types.new")) %}
+  <form class="form" method="post" action="/asset-types">
+    {{ ui.csrf_field() }}
+    {{ m.form_error(errors) }}
+    {{ ui.field("name", t("common.name"), "", required=true, error=errors.name, hint=t("asset_types.new_hint")) }}
+    <div class="btn-row">{{ ui.button(t("common.add"), icon="plus") }}</div>
+  </form>
+  {% endcall %}
+</div>
+{% endblock %}

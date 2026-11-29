@@ -1,0 +1,20 @@
+{#- Eigen velden van het gekozen assettype. fields: [FieldValue {def, value}]; errors op "field_<id>". -#}
+{% import "components/ui.html" as ui %}
+{% for f in fields %}
+{%- set name = "field_" ~ f.def.id -%}
+{%- set err = errors[name] if errors else none -%}
+{% if f.def.kind == "select" %}
+<div class="field{% if err %} has-error{% endif %}">
+  <label class="field-label" for="f-{{ name }}">{{ f.def.label }}{% if f.def.required %}<span class="req" aria-hidden="true">*</span>{% endif %}</label>
+  <select class="select" id="f-{{ name }}" name="{{ name }}"{% if f.def.required %} required{% endif %}>
+    <option value=""></option>
+    {%- for o in f.def.options|lines %}{% if o|trim %}<option value="{{ o|trim }}"{% if f.value == o|trim %} selected{% endif %}>{{ o|trim }}</option>{% endif %}{% endfor %}
+  </select>
+  {%- if err %}<p class="field-error">{{ t(err) }}</p>{% endif %}
+</div>
+{% elif f.def.kind == "bool" %}
+{{ ui.select(name, f.def.label, [["1", t("common.yes")], ["0", t("common.no")]], f.value, error=err, placeholder="") }}
+{% else %}
+{{ ui.field(name, f.def.label, f.value, type=("number" if f.def.kind == "number" else ("date" if f.def.kind == "date" else "text")), error=err, required=f.def.required, attrs=({"step": "any"} if f.def.kind == "number" else {})) }}
+{% endif %}
+{% endfor %}

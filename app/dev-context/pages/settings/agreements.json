@@ -1,0 +1,63 @@
+{
+ "lang": "nl",
+ "langs": [
+  "de",
+  "en",
+  "nl"
+ ],
+ "user": {
+  "id": 1,
+  "username": "admin",
+  "display_name": "Marc de Vries",
+  "role": "admin"
+ },
+ "csrf": "dev-csrf",
+ "version": "0.1.0",
+ "nav": "settings",
+ "agreements": [
+  {
+   "id": 1,
+   "kind": "issue",
+   "lang": "nl",
+   "name": "Standaard",
+   "body": "# x",
+   "version": 2,
+   "is_builtin": true,
+   "is_active": true,
+   "created_at": "2026-11-01T09:00:00Z"
+  },
+  {
+   "id": 2,
+   "kind": "issue",
+   "lang": "nl",
+   "name": "Standaard",
+   "body": "# x",
+   "version": 1,
+   "is_builtin": true,
+   "is_active": false,
+   "created_at": "2026-11-01T09:00:00Z"
+  },
+  {
+   "id": 3,
+   "kind": "issue",
+   "lang": "de",
+   "name": "Eigen tekst",
+   "body": "# x",
+   "version": 1,
+   "is_builtin": false,
+   "is_active": true,
+   "created_at": "2026-11-01T09:00:00Z"
+  },
+  {
+   "id": 4,
+   "kind": "return",
+   "lang": "nl",
+   "name": "Standaard",
+   "body": "# x",
+   "version": 2,
+   "is_builtin": true,
+   "is_active": true,
+   "created_at": "2026-11-01T09:00:00Z"
+  }
+ ]
+}

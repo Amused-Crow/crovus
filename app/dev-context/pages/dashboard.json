@@ -1,0 +1,78 @@
+{
+ "lang": "nl",
+ "langs": [
+  "de",
+  "en",
+  "nl"
+ ],
+ "user": {
+  "id": 1,
+  "username": "admin",
+  "display_name": "Marc de Vries",
+  "role": "admin"
+ },
+ "csrf": "dev-csrf",
+ "version": "0.1.0",
+ "nav": "dashboard",
+ "stats": {
+  "available": 120,
+  "issued": 310,
+  "defective": 4,
+  "retired": 12,
+  "lost": 1,
+  "gone_with_items": 3,
+  "documents_pending": 2
+ },
+ "recent_issues": [
+  {
+   "id": 11,
+   "reference": "I-7F3A9C21",
+   "employee_id": 3,
+   "employee_name": "Sanne Jansen",
+   "issued_by_name": "Marc de Vries",
+   "issued_at": "2026-11-22T10:15:00Z",
+   "lang": "nl",
+   "source": "app",
+   "item_count": 3,
+   "document_id": 21,
+   "note": ""
+  },
+  {
+   "id": 10,
+   "reference": "I-1A2B3C4D",
+   "employee_id": 4,
+   "employee_name": "Jörg Müller-Östergaard",
+   "issued_by_name": "Marc de Vries",
+   "issued_at": "2026-11-22T09:40:00Z",
+   "lang": "de",
+   "source": "app",
+   "item_count": 2,
+   "document_id": 20,
+   "note": ""
+  }
+ ],
+ "recent_returns": [
+  {
+   "id": 5,
+   "reference": "R-1B2C3D4E",
+   "employee_id": 6,
+   "employee_name": "Lotte Visser",
+   "received_by_name": "Marc de Vries",
+   "returned_at": "2026-11-21T16:00:00Z",
+   "lang": "nl",
+   "item_count": 1,
+   "document_id": 22,
+   "note": ""
+  }
+ ],
+ "sync_states": [
+  {
+   "source": "entra",
+   "delta_link": "x",
+   "last_run_at": "2026-11-22T06:00:00Z",
+   "last_ok_at": "2026-11-22T06:00:00Z",
+   "last_error": null,
+   "last_count": 312
+  }
+ ]
+}

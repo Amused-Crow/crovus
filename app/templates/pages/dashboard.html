@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% import "pages/_macros.html" as m %}
+{% block title %}{{ t("nav.dashboard") }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t("nav.dashboard")) }}
+
+{% if stats.gone_with_items or stats.documents_pending or stats.defective or stats.lost %}
+<section class="form" aria-label="{{ t('dashboard.attention') }}">
+  {% if stats.gone_with_items %}<a href="/employees/gone" class="alert is-warn">{{ ui.icon("user-x") }}<div>{{ t("dashboard.gone_with_items", n=stats.gone_with_items) }}</div></a>{% endif %}
+  {% if stats.documents_pending %}<a href="/documents?status=pending" class="alert is-warn">{{ ui.icon("file-text") }}<div>{{ t("dashboard.documents_pending", n=stats.documents_pending) }}</div></a>{% endif %}
+  {% if stats.defective %}<a href="/assets?status=defective" class="alert is-warn">{{ ui.icon("triangle-alert") }}<div>{{ t("dashboard.defective", n=stats.defective) }}</div></a>{% endif %}
+  {% if stats.lost %}<a href="/assets?status=lost" class="alert is-warn">{{ ui.icon("circle-alert") }}<div>{{ t("dashboard.lost", n=stats.lost) }}</div></a>{% endif %}
+</section>
+{% endif %}
+
+{% set total = stats.available + stats.issued + stats.defective + stats.retired + stats.lost %}
+{% if total == 0 %}
+<div class="card">
+  <div class="empty">
+    <span class="empty-icon">{{ ui.icon("package") }}</span>
+    <h2>{{ t("dashboard.first_title") }}</h2>
+    <p>{{ t("dashboard.first_text") if is_admin else (t("dashboard.first_text_issuer") if can_issue else t("dashboard.first_text_readonly")) }}</p>
+    {% if can_issue or is_admin %}
+    <div class="btn-row">
+      {% if can_issue %}{{ ui.button(t("assets.new"), href="/assets/new", icon="plus") }}{% endif %}
+      {% if is_admin %}{{ ui.button(t("dashboard.import"), href="/import", variant="secondary", icon="upload") }}{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% else %}
+<div class="stock-line" role="group" aria-label="{{ t('dashboard.stock') }}">
+  {%- for s in ["available","issued","defective","retired","lost"] if stats[s] %}
+  <a href="/assets?status={{ s }}"><span class="stock-n">{{ stats[s] }}</span> {{ t("asset_status." ~ s) }}</a>
+  {%- endfor %}
+</div>
+{% endif %}
+
+<div class="grid-2">
+  {% call ui.card(t("dashboard.recent_issues"), flush=true) %}
+  {% call ui.table([t("documents.reference"), t("nav.employees"), t("common.date")], empty=not recent_issues, empty_title=t("dashboard.none_yet"), stack=false) %}
+    {% for i in recent_issues %}
+    <tr><td><a class="cell-main" href="/issues/{{ i.id }}">{{ i.reference }}</a><div class="cell-sub">{{ t("issue.item_count", n=i.item_count) }}</div></td>
+      <td>{{ i.employee_name }}</td><td>{{ i.issued_at|datetime }}</td></tr>
+    {% endfor %}
+  {% endcall %}
+  {% endcall %}
+  {% call ui.card(t("dashboard.recent_returns"), flush=true) %}
+  {% call ui.table([t("documents.reference"), t("nav.employees"), t("common.date")], empty=not recent_returns, empty_title=t("dashboard.none_yet"), stack=false) %}
+    {% for r in recent_returns %}
+    <tr><td><a class="cell-main" href="/returns/{{ r.id }}">{{ r.reference }}</a><div class="cell-sub">{{ t("return.item_count", n=r.item_count) }}</div></td>
+      <td>{{ r.employee_name }}</td><td>{{ r.returned_at|datetime }}</td></tr>
+    {% endfor %}
+  {% endcall %}
+  {% endcall %}
+</div>
+
+{% if sync_states %}
+{% call ui.card(t("dashboard.sync")) %}{% include "pages/employees/_sync_status.html" %}{% endcall %}
+{% endif %}
+{% endblock %}

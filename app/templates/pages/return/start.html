@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% block title %}{{ t("return.title") }}{% endblock %}
+{% block content %}
+{{ ui.stepper([t("return.step_find"), t("return.step_condition"), t("return.step_confirm")], 1, t("return.steps")) }}
+{{ ui.page_header(t("return.start_title")) }}
+<div class="grid-2">
+  {% call ui.card() %}
+    {{ ui.scan_input("code", t("return.scan_label"), "/return/scan", "#scan-result", mode="issue", hint=t("return.scan_hint"), ready_text=t("issue.scan_ready"), idle_text=t("issue.scan_idle")) }}
+    <div id="scan-result"></div>
+  {% endcall %}
+  {% call ui.card() %}
+  <form class="form" method="get" action="/employees/search" role="search"
+        hx-get="/employees/search" hx-target="#picker" hx-swap="innerHTML" hx-trigger="input changed delay:150ms, submit" hx-push-url="false">
+    <input type="hidden" name="next" value="/return/new">
+    {{ ui.field("q", t("return.employee_search"), q, type="search", attrs={"autocomplete": "off", "data-picker-input": true, "aria-controls": "picker"}) }}
+  </form>
+  <div id="picker" aria-live="polite"></div>
+  {% endcall %}
+</div>
+{% endblock %}

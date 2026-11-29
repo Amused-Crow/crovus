@@ -1,0 +1,12 @@
+{#- sync_states: [SyncState]; message (vertaald) en message_kind ("ok"|"error") optioneel -#}
+{% import "components/ui.html" as ui %}
+{% if message %}{{ ui.alert(message, message_kind or "ok") }}{% endif %}
+{% for s in sync_states %}
+<p class="small">
+  <strong>{{ t("source." ~ s.source) }}</strong> ·
+  {% if s.last_ok_at %}{{ t("employees.last_sync", datetime=s.last_ok_at|datetime) }}{% if s.last_count is not none %} · {{ t("employees.sync_count", n=s.last_count) }}{% endif %}{% else %}{{ t("employees.never_synced") }}{% endif %}
+</p>
+{% if s.last_error %}{{ ui.alert(t("error.sync_failed", datetime=s.last_ok_at|datetime) if s.last_ok_at else t("error.sync_failed_never"), "warn") }}{% endif %}
+{% else %}
+<p class="muted small">{{ t("employees.sync_off") }}</p>
+{% endfor %}

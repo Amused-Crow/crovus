@@ -1,0 +1,37 @@
+{#- Eigenaar: FE1. Layout zonder navigatie voor de loginpagina (en andere pagina's zonder sessie).
+    Blokken: title, content. Taalkeuze via cookie (POST /lang). -#}
+{% import "components/ui.html" as ui -%}
+<!doctype html>
+<html lang="{{ lang or 'en' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>{% block title %}{{ t("app.name") }}{% endblock %}</title>
+<link rel="preload" href="/static/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" href="/static/img/logo-dark.png?v=2">
+<link rel="stylesheet" href="/static/css/app.css?v=6">
+<script src="/static/js/app.js" defer></script>
+</head>
+<body class="auth">
+<main class="auth-main" id="main">
+  <div class="auth-panel">
+    <p class="wordmark auth-wordmark"><picture><source srcset="/static/img/logo-dark.png?v=2" media="(prefers-color-scheme: dark)"><img class="wordmark-logo" src="/static/img/logo-light.png?v=2" alt="AmusedCrow" width="40" height="40"></picture>{{ t("app.name") }}<span class="wordmark-tag">AmusedCrow</span></p>
+    {% block content %}{% endblock %}
+  </div>
+  <footer class="auth-foot">
+    {%- if langs and langs|length > 1 %}
+    <form method="post" action="/lang">
+      {{ ui.csrf_field() }}
+      <fieldset class="lang-switch">
+        <legend class="sr-only">{{ t("nav.language") }}</legend>
+        {%- for l in langs %}<button type="submit" name="lang" value="{{ l }}" lang="{{ l }}" aria-pressed="{{ 'true' if l == lang else 'false' }}">{{ l|upper }}</button>{% endfor %}
+      </fieldset>
+    </form>
+    {%- endif %}
+    <span class="auth-brand">AmusedCrow{% if version %} · {{ version }}{% endif %}</span>
+  </footer>
+</main>
+<div class="toasts" id="flash" aria-live="polite">{% include "components/flash.html" %}</div>
+</body>
+</html>

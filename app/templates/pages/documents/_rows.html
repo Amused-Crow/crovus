@@ -1,0 +1,16 @@
+{% import "components/ui.html" as ui %}
+<div id="doc-rows">
+<p class="muted small" aria-live="polite">{{ t("common.results", n=total) }}</p>
+{% call ui.table([t("documents.reference"), t("nav.employees"), t("common.date"), t("common.status"), ""], empty=not documents, empty_title=t("documents.none"), empty_icon="file-text") %}
+  {% for d in documents %}
+  <tr>
+    <td><a class="cell-main" href="{{ '/issues/' ~ d.issue_id if d.issue_id else '/returns/' ~ d.return_id }}">{{ d.reference }}</a></td>
+    <td data-label="{{ t('nav.employees') }}"><a href="/employees/{{ d.employee_id }}">{{ d.employee_name }}</a></td>
+    <td data-label="{{ t('common.date') }}">{{ d.created_at|datetime }}</td>
+    <td data-label="{{ t('common.status') }}">{{ ui.doc_badge(d.status) }}</td>
+    <td class="is-actions"><a href="/documents/{{ d.id }}/pdf" target="_blank" rel="noopener" hx-boost="false">PDF</a></td>
+  </tr>
+  {% endfor %}
+{% endcall %}
+{{ ui.pagination(page, pages, "/documents?status=" ~ (status or ""), t("common.previous"), t("common.next"), t("common.page_of", n=page, total=pages), "#doc-rows") }}
+</div>

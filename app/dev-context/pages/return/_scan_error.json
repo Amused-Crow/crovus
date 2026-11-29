@@ -1,0 +1,18 @@
+{
+ "lang": "nl",
+ "langs": [
+  "de",
+  "en",
+  "nl"
+ ],
+ "user": {
+  "id": 1,
+  "username": "admin",
+  "display_name": "Marc de Vries",
+  "role": "admin"
+ },
+ "csrf": "dev-csrf",
+ "version": "0.1.0",
+ "nav": "return",
+ "message": "Geen item gevonden voor \"XYZ\"."
+}

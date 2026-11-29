@@ -1,0 +1,4 @@
+#!/bin/sh
+set -e
+case "$1" in remove|deconfigure) systemctl stop crovus.service || true; systemctl disable crovus.service || true;; esac
+exit 0

@@ -1,0 +1,27 @@
+#!/bin/sh
+set -e
+DATA="/Library/Application Support/Crovus"
+if ! dscl . -read /Users/_crovus >/dev/null 2>&1; then
+    # Vrij systeem-id vanaf 400 zoeken.
+    id=400
+    while dscl . -list /Users UniqueID | awk '{print $2}' | grep -qx "$id" || dscl . -list /Groups PrimaryGroupID | awk '{print $2}' | grep -qx "$id"; do id=$((id+1)); done
+    dscl . -create /Groups/_crovus
+    dscl . -create /Groups/_crovus PrimaryGroupID "$id"
+    dscl . -create /Users/_crovus
+    dscl . -create /Users/_crovus UniqueID "$id"
+    dscl . -create /Users/_crovus PrimaryGroupID "$id"
+    dscl . -create /Users/_crovus UserShell /usr/bin/false
+    dscl . -create /Users/_crovus RealName "Crovus"
+    dscl . -create /Users/_crovus NFSHomeDirectory /var/empty
+fi
+# Oude starter van vóór de naamswijziging opruimen.
+rm -rf "/Applications/AmusedCrow/GearTrack.app"
+mkdir -p "$DATA" /Library/Logs/Crovus
+# Bestaande config blijft staan (upgrade).
+[ -f "$DATA/config.toml" ] || cp /opt/crovus/config.example.toml "$DATA/config.toml"
+chown -R _crovus:_crovus "$DATA" /Library/Logs/Crovus
+chmod 0700 "$DATA"
+chown root:wheel /Library/LaunchDaemons/com.amusedcrow.crovus.plist
+chmod 0644 /Library/LaunchDaemons/com.amusedcrow.crovus.plist
+launchctl bootstrap system /Library/LaunchDaemons/com.amusedcrow.crovus.plist
+exit 0

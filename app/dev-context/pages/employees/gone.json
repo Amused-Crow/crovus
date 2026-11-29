@@ -1,0 +1,33 @@
+{
+ "lang": "nl",
+ "langs": [
+  "de",
+  "en",
+  "nl"
+ ],
+ "user": {
+  "id": 1,
+  "username": "admin",
+  "display_name": "Marc de Vries",
+  "role": "admin"
+ },
+ "csrf": "dev-csrf",
+ "version": "0.1.0",
+ "nav": "employees",
+ "employees": [
+  {
+   "id": 6,
+   "source": "entra",
+   "external_id": "g3",
+   "employee_number": "10101",
+   "name": "Lotte Visser",
+   "email": "lotte@example.com",
+   "department": "Keuken",
+   "preferred_lang": "nl",
+   "enabled": false,
+   "removed_at": "2026-11-10T06:00:00Z",
+   "last_seen_at": "2026-11-09T06:00:00Z",
+   "open_items": 2
+  }
+ ]
+}

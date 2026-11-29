@@ -1,0 +1,16 @@
+{#- Zoekresultaten voor het kiezen van een medewerker. next = basis-URL; keuze = next + employee_id=<id>. -#}
+{% import "components/ui.html" as ui %}
+{% if employees %}
+<ul class="picker" role="list" aria-label="{{ t('employees.results') }}">
+  {% for e in employees %}
+  <li><a class="picker-item" href="{{ next }}{{ '&' if '?' in next else '?' }}employee_id={{ e.id }}" hx-boost="false" data-pick{% if loop.first %} data-pick-first{% endif %}>
+    <span class="picker-main"><span class="cell-main">{{ e.name }}</span>
+      <span class="cell-sub">{{ e.employee_number or "" }}{% if e.employee_number and e.department %} · {% endif %}{{ e.department or "" }}</span></span>
+    {% if e.open_items %}{{ ui.badge(t("employees.items_held", n=e.open_items), "accent") }}{% endif %}
+    {% if e.removed_at or not e.enabled %}{{ ui.employee_badge("left") }}{% endif %}
+  </a></li>
+  {% endfor %}
+</ul>
+{% elif q %}
+<p class="muted">{{ t("employees.none_for", q=q) }}</p>
+{% endif %}

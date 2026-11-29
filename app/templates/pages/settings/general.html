@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% import "pages/_macros.html" as m %}
+{% block title %}{{ t("settings.tab_general") }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t("settings.tab_general"), back_href="/settings", back_label=t("settings.title")) }}
+<form class="form card" method="post" action="/settings/general"><div class="card-body form">
+  {{ ui.csrf_field() }}
+  {{ m.form_error(errors) }}
+  {{ m.enum_select("ui.default_lang", t("settings.default_lang"), langs, "lang.", values["ui.default_lang"], error=errors["ui.default_lang"], id="f-lang") }}
+  <p class="field-hint">{{ t("settings.default_lang_hint") }}</p>
+  <div class="form-grid">
+    {{ ui.field("company.name", t("settings.company_name"), values["company.name"], error=errors["company.name"], hint=t("settings.company_name_hint")) }}
+    {{ ui.field("company.location", t("settings.company_location"), values["company.location"], error=errors["company.location"]) }}
+    {{ ui.field("retention.days", t("settings.retention_days"), values["retention.days"], type="number", error=errors["retention.days"], hint=t("settings.retention_hint"), attrs={"min": "0"}) }}
+  </div>
+  <div class="btn-row">{{ ui.button(t("common.save")) }}</div>
+</div></form>
+{% endblock %}

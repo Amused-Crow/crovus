@@ -1,0 +1,22 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+    getent passwd crovus >/dev/null || adduser --system --group --home /var/lib/crovus --no-create-home --shell /usr/sbin/nologin crovus
+    mkdir -p /etc/crovus
+    # Bestaande config blijft staan (upgrade); de voorbeeldconfig is de eerste keer het begin.
+    # Het voorbeeld staat in /usr/share/crovus (niet in /usr/share/doc: dat wordt op minimale images uitgesloten).
+    # Ontbreekt ook dat, dan is een lege config prima: alle waarden hebben een standaard.
+    if [ ! -f /etc/crovus/config.toml ]; then
+        cp /usr/share/crovus/config.example.toml /etc/crovus/config.toml 2>/dev/null || : > /etc/crovus/config.toml
+    fi
+    chown root:crovus /etc/crovus /etc/crovus/config.toml
+    chmod 0750 /etc/crovus
+    chmod 0640 /etc/crovus/config.toml
+    systemctl daemon-reload || true
+    systemctl enable crovus.service || true
+    systemctl restart crovus.service || true
+    echo
+    echo "Crovus draait. Open https://localhost:8443 (of via het menu: Crovus)."
+    echo "Login staat nog uit: zet hem aan bij Instellingen > Gebruikers."
+fi
+exit 0

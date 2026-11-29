@@ -1,0 +1,3 @@
+{% import "components/ui.html" as ui %}
+{{ ui.alert(t("documents.verify_ok") if ok else t("documents.verify_failed"), "ok" if ok else "error") }}
+<p class="field-hint mono">{{ t("documents.hash_stored") }}: {{ stored }}<br>{{ t("documents.hash_actual") }}: {{ actual }}</p>

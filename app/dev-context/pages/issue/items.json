@@ -1,0 +1,74 @@
+{
+ "lang": "nl",
+ "langs": [
+  "de",
+  "en",
+  "nl"
+ ],
+ "user": {
+  "id": 1,
+  "username": "admin",
+  "display_name": "Marc de Vries",
+  "role": "admin"
+ },
+ "csrf": "dev-csrf",
+ "version": "0.1.0",
+ "nav": "issue",
+ "employee": {
+  "id": 3,
+  "source": "entra",
+  "external_id": "g1",
+  "employee_number": "10432",
+  "name": "Sanne Jansen",
+  "email": "sanne.jansen@example.com",
+  "department": "Front office",
+  "preferred_lang": "nl-NL",
+  "enabled": true,
+  "removed_at": null,
+  "last_seen_at": "2026-11-22T06:00:00Z",
+  "open_items": 2
+ },
+ "items": [
+  {
+   "id": 2,
+   "asset_type_id": 1,
+   "type_name": "Phone",
+   "type_builtin_key": "phone",
+   "brand": "Apple",
+   "model": "iPhone 15",
+   "serial_number": "F2LXQ8",
+   "imei": null,
+   "asset_tag": "A-0002",
+   "purchase_date": "2025-03-14",
+   "status": "available",
+   "notes": "",
+   "created_at": "2025-03-14T09:00:00Z",
+   "updated_at": "2026-11-01T09:00:00Z",
+   "holder_employee_id": null,
+   "holder_name": null
+  },
+  {
+   "id": 3,
+   "asset_type_id": 1,
+   "type_name": "Headset",
+   "type_builtin_key": "headset",
+   "brand": "Jabra",
+   "model": "Evolve2 65",
+   "serial_number": "JB-77120",
+   "imei": null,
+   "asset_tag": "A-0003",
+   "purchase_date": "2025-03-14",
+   "status": "defective",
+   "notes": "",
+   "created_at": "2025-03-14T09:00:00Z",
+   "updated_at": "2026-11-01T09:00:00Z",
+   "holder_employee_id": null,
+   "holder_name": null
+  }
+ ],
+ "conditions": [
+  "good",
+  "damaged",
+  "defective"
+ ]
+}

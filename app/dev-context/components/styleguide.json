@@ -1,0 +1,4 @@
+{"lang": "en", "langs": ["de", "en", "nl"], "csrf": "dev-csrf-token", "nav": "issue", "version": "0.1.0-dev",
+ "user": {"id": 1, "username": "mvandijk", "display_name": "Marieke van Dijk", "role": "admin"},
+ "flash": {"kind": "ok", "text": "Issued: 2 items to Sanne de Vries."},
+ "banner": {"sync_failed_at": "23 Nov 2026 08:10"}}

@@ -1,0 +1,19 @@
+# Eigenaar: BE1
+[package]
+name = "db"
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+
+[dependencies]
+sqlx.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+sha2.workspace = true
+hex.workspace = true
+getrandom.workspace = true
+argon2.workspace = true
+chacha20poly1305.workspace = true

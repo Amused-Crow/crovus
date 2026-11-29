@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% import "pages/_macros.html" as m %}
+{% block title %}{{ employee.name }}{% endblock %}
+{% block content %}
+{% set gone = employee.removed_at or not employee.enabled %}
+{% call ui.page_header(employee.name, back_href="/employees", back_label=t("nav.employees")) %}
+  {{ ui.employee_badge(("left_with_items" if open_items else "left") if gone else "active") }}
+  {% if user.role != "readonly" %}
+    {% if not gone %}{{ ui.button(t("employees.issue_to"), href="/issue/items?employee_id=" ~ employee.id, icon="package-plus") }}{% endif %}
+    {% if open_items %}{{ ui.button(t("employees.take_back"), href="/return/new?employee_id=" ~ employee.id, variant="secondary", icon="undo-2") }}{% endif %}
+  {% endif %}
+{% endcall %}
+
+{% if gone and open_items %}{{ ui.alert(t("employees.left_with_items", n=open_items|length), "warn") }}{% endif %}
+
+<div class="grid-2">
+  {% call ui.card(t("employees.details")) %}
+  {{ ui.meta_list([
+    [t("employees.employee_id"), employee.employee_number],
+    [t("employees.email"), employee.email],
+    [t("employees.department"), employee.department],
+    [t("employees.source"), t("source." ~ employee.source)],
+    [t("employees.preferred_lang"), employee.preferred_lang],
+    [t("employees.last_seen"), (employee.last_seen_at|datetime) if employee.last_seen_at else none] ]) }}
+  {% endcall %}
+  {% call ui.card(t("employees.items_now"), flush=true) %}
+  {% call ui.table([t("assets.type"), t("assets.brand_model"), t("common.date")], empty=not open_items, empty_title=t("employees.no_items"), stack=false) %}
+    {% for i in open_items %}
+    <tr><td><a class="cell-main" href="/assets/{{ i.asset_id }}">{{ m.type_name(i.type_builtin_key, i.type_name) }}</a><div class="cell-sub mono">{{ i.asset_tag or i.serial_number or "" }}</div></td>
+      <td>{{ i.brand }} {{ i.model }}{% if i.condition != "good" %} {{ ui.condition_badge(i.condition) }}{% endif %}</td>
+      <td>{{ i.issued_at|date }}</td></tr>
+    {% endfor %}
+  {% endcall %}
+  {% endcall %}
+</div>
+
+{% call ui.card(t("common.history"), flush=true) %}
+{% call ui.table([t("common.date"), t("assets.event"), t("nav.assets"), t("common.condition"), t("common.by")], empty=not history, empty_title=t("common.no_history")) %}
+  {% for h in history %}
+  <tr>
+    <td>{{ h.at|datetime }}</td>
+    <td data-label="{{ t('assets.event') }}">{% if h.kind == "issue" %}<a href="/issues/{{ h.issue_id }}">{{ t("common.event_issue") }} · {{ h.reference }}</a>{% else %}<a href="/returns/{{ h.return_id }}">{{ t("common.event_return") }} · {{ h.reference }}</a>{% endif %}</td>
+    <td data-label="{{ t('nav.assets') }}"><a href="/assets/{{ h.asset_id }}">{{ h.asset_label }}</a></td>
+    <td data-label="{{ t('common.condition') }}">{% if h.condition %}{{ ui.condition_badge(h.condition) }}{% endif %}</td>
+    <td data-label="{{ t('common.by') }}">{{ h.by_name }}</td>
+  </tr>
+  {% endfor %}
+{% endcall %}
+{% endcall %}
+
+{% if documents %}
+{% call ui.card(t("nav.documents"), flush=true) %}
+{% call ui.table([t("documents.reference"), t("common.date"), t("common.status"), ""], stack=false) %}
+  {% for d in documents %}
+  <tr><td><a class="cell-main" href="{{ '/issues/' ~ d.issue_id if d.issue_id else '/returns/' ~ d.return_id }}">{{ d.reference }}</a></td><td>{{ d.created_at|datetime }}</td><td>{{ ui.doc_badge(d.status) }}</td>
+    <td class="is-actions"><a href="/documents/{{ d.id }}/pdf" target="_blank" rel="noopener">PDF</a></td></tr>
+  {% endfor %}
+{% endcall %}
+{% endcall %}
+{% endif %}
+{% endblock %}

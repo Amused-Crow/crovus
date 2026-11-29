@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% import "pages/_macros.html" as m %}
+{% block title %}{{ t("nav.documents") }}{% endblock %}
+{% block content %}
+{% call ui.page_header(t("nav.documents")) %}
+  {{ ui.button(t("documents.export_history"), href="/export/history.csv", variant="secondary", icon="download", attrs={"hx-boost": "false"}) }}
+{% endcall %}
+<form class="form-grid" method="get" action="/documents"
+      hx-get="/documents" hx-target="#doc-rows" hx-select="#doc-rows" hx-swap="outerHTML" hx-push-url="true" hx-trigger="change, submit">
+  {{ m.enum_select("status", t("common.status"), statuses, "doc_status.", status or none, placeholder=t("common.all"), attrs=" autofocus") }}
+</form>
+{% include "pages/documents/_rows.html" %}
+{% endblock %}

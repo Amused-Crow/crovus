@@ -1,0 +1,19 @@
+{#- Ondertekening op papier: markeren + scan uploaden. Context: document, csrf, user. -#}
+{% import "components/ui.html" as ui %}
+{% if user.role != "readonly" %}
+  {% if document.status == "pending" %}
+  <form method="post" action="/documents/{{ document.id }}/signed-paper">
+    {{ ui.csrf_field() }}
+    {{ ui.button(t("documents.mark_signed_paper"), variant="secondary", icon="pen-line") }}
+  </form>
+  {% endif %}
+  {% if document.status == "pending" or document.status == "signed_paper" %}
+  <form class="form" method="post" action="/documents/{{ document.id }}/scan?_csrf={{ csrf }}" enctype="multipart/form-data" hx-boost="false">
+    <div class="field"><label class="field-label" for="scan-{{ document.id }}">{{ t("documents.upload_scan") }}</label>
+      <input class="input" id="scan-{{ document.id }}" type="file" name="scan" accept="application/pdf,image/jpeg,image/png" required>
+      <p class="field-hint">{{ t("documents.scan_hint") }}</p></div>
+    <div class="btn-row">{{ ui.button(t("documents.upload"), variant="secondary", icon="upload") }}</div>
+  </form>
+  {% endif %}
+{% endif %}
+{% if document.scan_path %}<p><a href="/documents/{{ document.id }}/scan" hx-boost="false">{{ t("documents.download_scan") }}</a></p>{% endif %}

@@ -1,0 +1,9 @@
+#!/bin/sh
+# Bij een upgrade eerst de draaiende service stoppen.
+launchctl bootout system/com.amusedcrow.crovus 2>/dev/null || true
+# Oude installatie van vóór de naamswijziging (GearTrack) stoppen en verwijderen; data blijft staan.
+launchctl bootout system/com.amusedcrow.geartrack 2>/dev/null || true
+rm -f /Library/LaunchDaemons/com.amusedcrow.geartrack.plist
+rm -rf /opt/geartrack
+pkgutil --forget com.amusedcrow.geartrack >/dev/null 2>&1 || true
+exit 0

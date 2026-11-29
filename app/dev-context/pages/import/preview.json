@@ -1,0 +1,38 @@
+{
+ "lang": "nl",
+ "langs": [
+  "de",
+  "en",
+  "nl"
+ ],
+ "user": {
+  "id": 1,
+  "username": "admin",
+  "display_name": "Marc de Vries",
+  "role": "admin"
+ },
+ "csrf": "dev-csrf",
+ "version": "0.1.0",
+ "nav": "settings",
+ "token": "tok",
+ "mapping": {
+  "type_name": 0,
+  "brand": 1,
+  "model": 2
+ },
+ "report": {
+  "created": 148,
+  "updated": 3,
+  "issued": 61,
+  "errors": [
+   [
+    12,
+    "Dubbel serienummer SN-1"
+   ],
+   [
+    40,
+    "Type ontbreekt"
+   ]
+  ]
+ }
+}

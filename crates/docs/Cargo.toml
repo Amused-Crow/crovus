@@ -1,0 +1,22 @@
+# Eigenaar: BE3. Geen dependency op db: deze crate is los te testen.
+[package]
+name = "docs"
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+sha2.workspace = true
+hex.workspace = true
+typst-as-lib.workspace = true
+typst-pdf.workspace = true
+pulldown-cmark.workspace = true
+qrcode.workspace = true
+barcoders.workspace = true
+tracing.workspace = true
+# ponytail: al in Cargo.lock via typst; hier alleen om de handtekening-PNG te tellen (B-008).
+png = "0.18"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true

@@ -1,0 +1,18 @@
+{% import "components/ui.html" as ui %}
+{% import "pages/_macros.html" as m %}
+<div id="asset-rows">
+<p class="muted small" aria-live="polite">{{ t("common.results", n=total) }}</p>
+{% call ui.table([t("assets.tag"), t("assets.type"), t("assets.brand_model"), t("assets.serial"), t("common.status"), t("assets.holder")], empty=not assets, empty_title=t("assets.none")) %}
+  {% for a in assets %}
+  <tr>
+    <td><a class="cell-main" href="/assets/{{ a.id }}">{{ a.asset_tag or a.serial_number or ("#" ~ a.id) }}</a></td>
+    <td data-label="{{ t('assets.type') }}">{{ m.type_name(a.type_builtin_key, a.type_name) }}</td>
+    <td data-label="{{ t('assets.brand_model') }}">{{ a.brand }} {{ a.model }}</td>
+    <td data-label="{{ t('assets.serial') }}" class="mono">{{ a.serial_number or "—" }}</td>
+    <td data-label="{{ t('common.status') }}">{{ ui.status_badge(a.status) }}</td>
+    <td data-label="{{ t('assets.holder') }}">{% if a.holder_employee_id %}<a href="/employees/{{ a.holder_employee_id }}">{{ a.holder_name }}</a>{% else %}—{% endif %}</td>
+  </tr>
+  {% endfor %}
+{% endcall %}
+{{ ui.pagination(page, pages, "/assets?q=" ~ (q|urlencode) ~ "&asset_type_id=" ~ (asset_type_id or "") ~ "&status=" ~ (status or ""), t("common.previous"), t("common.next"), t("common.page_of", n=page, total=pages), "#asset-rows") }}
+</div>

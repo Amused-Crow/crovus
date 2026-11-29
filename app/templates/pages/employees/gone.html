@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% block title %}{{ t("employees.gone") }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t("employees.gone"), lead=t("employees.gone_hint"), back_href="/employees", back_label=t("nav.employees")) }}
+{% call ui.table([t("common.name"), t("employees.department"), t("employees.left_on"), t("employees.open_items"), ""], empty=not employees, empty_title=t("employees.gone_none"), empty_icon="user-check") %}
+  {% for e in employees %}
+  <tr>
+    <td><a class="cell-main" href="/employees/{{ e.id }}">{{ e.name }}</a></td>
+    <td data-label="{{ t('employees.department') }}">{{ e.department or "—" }}</td>
+    <td data-label="{{ t('employees.left_on') }}">{% if e.removed_at %}{{ e.removed_at|date }}{% else %}{{ t("employees.disabled") }}{% endif %}</td>
+    <td data-label="{{ t('employees.open_items') }}">{{ ui.badge(t("employees.items_held", n=e.open_items), "danger") }}</td>
+    <td class="is-actions">{% if user.role != "readonly" %}{{ ui.button(t("employees.take_back"), href="/return/new?employee_id=" ~ e.id, size="sm", icon="undo-2") }}{% endif %}</td>
+  </tr>
+  {% endfor %}
+{% endcall %}
+{% endblock %}

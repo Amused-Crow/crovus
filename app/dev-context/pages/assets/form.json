@@ -1,0 +1,47 @@
+{
+ "lang": "nl",
+ "langs": [
+  "de",
+  "en",
+  "nl"
+ ],
+ "user": {
+  "id": 1,
+  "username": "admin",
+  "display_name": "Marc de Vries",
+  "role": "admin"
+ },
+ "csrf": "dev-csrf",
+ "version": "0.1.0",
+ "nav": "assets",
+ "asset": null,
+ "types": [
+  {
+   "id": 1,
+   "name": "Laptop",
+   "builtin_key": "laptop",
+   "asset_count": 120
+  },
+  {
+   "id": 2,
+   "name": "Phone",
+   "builtin_key": "phone",
+   "asset_count": 96
+  },
+  {
+   "id": 3,
+   "name": "Headset",
+   "builtin_key": "headset",
+   "asset_count": 88
+  },
+  {
+   "id": 11,
+   "name": "Roeiboot",
+   "builtin_key": null,
+   "asset_count": 4
+  }
+ ],
+ "fields": [],
+ "values": {},
+ "errors": {}
+}

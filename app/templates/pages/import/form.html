@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% import "pages/_macros.html" as m %}
+{% block title %}{{ t("import.title") }}{% endblock %}
+{% block content %}
+{{ ui.stepper([t("import.step_upload"), t("import.step_map"), t("import.step_preview")], 1, t("issue.steps")) }}
+{{ ui.page_header(t("import.title"), lead=t("import.intro"), back_href="/settings", back_label=t("settings.title")) }}
+<form class="form card" method="post" action="/import?_csrf={{ csrf }}" enctype="multipart/form-data" hx-boost="false"><div class="card-body form">
+  {{ m.form_error(errors) }}
+  <div class="field{% if errors.file %} has-error{% endif %}">
+    <label class="field-label" for="f-file">{{ t("import.file") }}</label>
+    <input class="input" id="f-file" type="file" name="file" accept=".csv,.xlsx,.xls,text/csv" required autofocus>
+    <p class="field-hint">{{ t("import.file_hint") }}</p>
+    {% if errors.file %}<p class="field-error">{{ t(errors.file) }}</p>{% endif %}
+  </div>
+  <div class="btn-row">{{ ui.button(t("import.upload"), icon="upload") }}</div>
+</div></form>
+{% endblock %}

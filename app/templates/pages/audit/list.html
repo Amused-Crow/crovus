@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% block title %}{{ t("nav.audit") }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t("nav.audit")) }}
+<form class="form-grid" method="get" action="/audit"
+      hx-get="/audit" hx-target="#audit-rows" hx-select="#audit-rows" hx-swap="outerHTML" hx-push-url="true" hx-trigger="input changed delay:300ms, change, submit">
+  {{ ui.field("entity", t("audit.entity"), filter.entity or "", attrs={"autofocus": true}) }}
+  {{ ui.field("username", t("audit.user"), filter.username or "") }}
+  {{ ui.field("from", t("audit.from"), filter.from or "", type="date") }}
+  {{ ui.field("to", t("audit.to"), filter.to or "", type="date") }}
+</form>
+{% include "pages/audit/_rows.html" %}
+{% endblock %}

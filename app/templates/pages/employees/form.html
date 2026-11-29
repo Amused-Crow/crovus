@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% import "pages/_macros.html" as m %}
+{% block title %}{{ t("employees.new") }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t("employees.new"), lead=t("employees.manual_hint"), back_href="/employees", back_label=t("nav.employees")) }}
+<form class="form card" method="post" action="/employees"><div class="card-body form">
+  {{ ui.csrf_field() }}
+  {{ m.form_error(errors) }}
+  <div class="form-grid">
+    {{ ui.field("name", t("common.name"), values.name, required=true, error=errors.name, attrs={"autofocus": true}) }}
+    {{ ui.field("employee_number", t("employees.employee_id"), values.employee_number, error=errors.employee_number) }}
+    {{ ui.field("email", t("employees.email"), values.email, type="email", error=errors.email) }}
+    {{ ui.field("department", t("employees.department"), values.department, error=errors.department) }}
+  </div>
+  <div class="btn-row">{{ ui.button(t("common.save")) }}{{ ui.button(t("common.cancel"), href="/employees", variant="secondary") }}</div>
+</div></form>
+{% endblock %}

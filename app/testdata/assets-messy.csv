@@ -1,0 +1,8 @@
+﻿Soort;Merk;Model;Serienummer;Inventarisnummer;Aankoopdatum;Status;Opmerking;Medewerker
+Laptop;Dell;Latitude 5440;SN-001;L-001;05-03-2024;;"Opmerking; met puntkomma";
+Laptop;Dell;Latitude 5440;SN-002;L-002;2024-04-01;Uitgegeven;;anna@example.com
+Telefoon;Apple;iPhone 15;SN-003;T-003;31-02-2024;;datum bestaat niet;
+Tablet;Samsung;Tab S9;SN-004;T-004;2024-05-01;Verdwenen in de mist;;
+;;;;;;;;
+Muis;Logitech;MX Master;;M-005;;beschikbaar;;
+Laptop;Dell;Latitude 5440;SN-001;L-001;05-03-2024;;dubbele regel;

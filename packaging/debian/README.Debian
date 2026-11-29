@@ -1,0 +1,17 @@
+Crovus
+-----------
+Config:   /etc/crovus/config.toml (na wijzigen: systemctl restart crovus)
+Data:     /var/lib/crovus (database, documenten, geheime sleutel, logs)
+Starten:  systemctl status crovus; log in /var/lib/crovus/logs en journalctl -u crovus
+
+Openen:   https://localhost:8443 (of via het applicatiemenu: Crovus)
+Eerste start: login staat uit (open modus). Zet login aan bij Instellingen > Gebruikers.
+
+Noodaccount of beheerder via de shell (wachtwoord van minimaal 12 tekens via stdin):
+  sudo -u crovus sh -c 'read -r pw; echo "$pw" | /opt/crovus/crovus create-admin beheer --config /etc/crovus/config.toml'
+(typ het wachtwoord en Enter; het komt niet in de procslijst of shellgeschiedenis)
+
+Start de service niet (journalctl: "poort ... openen")? Dan is de poort bezet, bv. door een andere dienst op 8443.
+Controleer met: sudo ss -ltnp | grep 8443. Zet een vrije poort in [server] listen en herstart.
+
+Zonder tls_cert/tls_key maakt de server een zelfgetekend certificaat; de browser waarschuwt dan eenmalig.

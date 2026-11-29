@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- bron: Web2Print RS packaging/macos/com.amusedcrow.web2print.plist (aangepast) -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.amusedcrow.crovus</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/crovus/crovus</string>
+        <string>run</string>
+        <string>--config</string>
+        <string>/Library/Application Support/Crovus/config.toml</string>
+    </array>
+    <key>UserName</key>
+    <string>_crovus</string>
+    <key>GroupName</key>
+    <string>_crovus</string>
+    <key>WorkingDirectory</key>
+    <string>/Library/Application Support/Crovus</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>HOME</key>
+        <string>/Library/Application Support/Crovus</string>
+        <!-- De CUPS-tools (lp) staan in /usr/bin; qpdf wordt meegeleverd in third-party. -->
+        <key>PATH</key>
+        <string>/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>ThrottleInterval</key>
+    <integer>10</integer>
+    <key>Umask</key>
+    <integer>63</integer>
+    <key>StandardOutPath</key>
+    <string>/Library/Logs/Crovus/crovus.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Library/Logs/Crovus/crovus.log</string>
+</dict>
+</plist>

@@ -1,0 +1,40 @@
+{
+ "lang": "nl",
+ "langs": [
+  "de",
+  "en",
+  "nl"
+ ],
+ "user": {
+  "id": 1,
+  "username": "admin",
+  "display_name": "Marc de Vries",
+  "role": "admin"
+ },
+ "csrf": "dev-csrf",
+ "version": "0.1.0",
+ "nav": "settings",
+ "values": {
+  "sync.source": "entra",
+  "sync.interval_minutes": "60",
+  "ldap.url": "ldaps://dc.example.com:636",
+  "ldap.bind_dn": "svc-crovus",
+  "ldap.base_dn": "DC=example,DC=com",
+  "ldap.user_filter": "(objectClass=user)",
+  "entra.tenant_id": "1111-2222",
+  "entra.client_id": "3333-4444"
+ },
+ "has_ldap_password": true,
+ "has_entra_secret": false,
+ "sync_states": [
+  {
+   "source": "entra",
+   "delta_link": "x",
+   "last_run_at": "2026-11-22T06:00:00Z",
+   "last_ok_at": "2026-11-22T06:00:00Z",
+   "last_error": null,
+   "last_count": 312
+  }
+ ],
+ "errors": {}
+}

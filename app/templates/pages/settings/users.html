@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% import "pages/_macros.html" as m %}
+{% block title %}{{ t("settings.tab_users") }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t("settings.tab_users"), back_href="/settings", back_label=t("settings.title")) }}
+{% call ui.card(t("settings.login_required")) %}
+<form class="form" method="post" action="/settings/users/login-required">
+  {{ ui.csrf_field() }}
+  {% if errors.login_required %}<div class="alert is-error" role="alert"><div>{{ t(errors.login_required) }}</div></div>{% endif %}
+  <label class="check"><input type="checkbox" name="login_required" value="1"{% if login_required %} checked{% endif %}><span>{{ t("settings.login_required") }}</span></label>
+  <p class="field-hint">{{ t("settings.login_required_hint") }}</p>
+  <div class="btn-row">{{ ui.button(t("common.save")) }}</div>
+</form>
+{% endcall %}
+{% call ui.card(flush=true) %}
+{% call ui.table([t("settings.username"), t("common.name"), t("settings.role"), t("settings.last_login"), ""], stack=false) %}
+  {% for u in users %}
+  <tr>
+    <td><span class="cell-main">{{ u.username }}</span><div class="cell-sub">{{ t("settings.auth_" ~ u.auth) }}{% if not u.enabled %} · {{ t("settings.disabled") }}{% endif %}</div></td>
+    <td><form id="u-{{ u.id }}" method="post" action="/settings/users/{{ u.id }}">{{ ui.csrf_field() }}
+      <label class="sr-only" for="dn-{{ u.id }}">{{ t("common.name") }}</label>
+      <input class="input" id="dn-{{ u.id }}" name="display_name" value="{{ u.display_name }}"></form></td>
+    <td><label class="sr-only" for="r-{{ u.id }}">{{ t("settings.role") }}</label>
+      <select class="select" id="r-{{ u.id }}" name="role" form="u-{{ u.id }}">{% for r in roles %}<option value="{{ r }}"{% if r == u.role %} selected{% endif %}>{{ t("role." ~ r) }}</option>{% endfor %}</select></td>
+    <td>{% if u.last_login_at %}{{ u.last_login_at|datetime }}{% else %}—{% endif %}</td>
+    <td class="is-actions">
+      <label class="check"><input type="checkbox" name="enabled" value="1" form="u-{{ u.id }}"{% if u.enabled %} checked{% endif %}><span>{{ t("settings.enabled") }}</span></label>
+      {{ ui.button(t("common.save"), variant="secondary", size="sm", attrs={"form": "u-" ~ u.id}) }}
+    </td>
+  </tr>
+  {% if u.auth == "local" %}
+  <tr><td colspan="5"><form class="btn-row" method="post" action="/settings/users/{{ u.id }}/password">
+    {{ ui.csrf_field() }}
+    <label for="pw-{{ u.id }}">{{ t("settings.new_password") }}</label>
+    <input class="input" id="pw-{{ u.id }}" name="password" type="password" minlength="12" autocomplete="new-password" required>
+    {{ ui.button(t("settings.set_password"), variant="secondary", size="sm", icon="key-round") }}
+  </form></td></tr>
+  {% endif %}
+  {% endfor %}
+{% endcall %}
+{% endcall %}
+
+{% call ui.card(t("settings.add_user")) %}
+<form class="form" method="post" action="/settings/users">
+  {{ ui.csrf_field() }}
+  {{ m.form_error(errors) }}
+  <div class="form-grid">
+    {{ ui.field("username", t("settings.username"), values.username, required=true, error=errors.username) }}
+    {{ ui.field("display_name", t("common.name"), values.display_name, error=errors.display_name) }}
+    {{ m.enum_select("role", t("settings.role"), roles, "role.", values.role) }}
+    {{ m.enum_select("auth", t("settings.auth"), ["ldap","local"], "settings.auth_", values.auth) }}
+    {{ ui.field("password", t("settings.password"), "", type="password", error=errors.password, hint=t("settings.password_hint"), autocomplete="new-password") }}
+  </div>
+  <p class="field-hint">{{ t("settings.auth_hint") }}</p>
+  <div class="btn-row">{{ ui.button(t("common.add"), icon="plus") }}</div>
+</form>
+{% endcall %}
+{% endblock %}

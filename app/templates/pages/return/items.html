@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% import "pages/_macros.html" as m %}
+{% block title %}{{ t("return.title") }}{% endblock %}
+{% block content %}
+{{ ui.stepper([t("return.step_find"), t("return.step_condition"), t("return.step_confirm")], 2, t("return.steps")) }}
+{{ ui.page_header(t("return.items_for", name=employee.name), lead=(employee.employee_number or "") ~ (" · " if employee.employee_number and employee.department else "") ~ (employee.department or ""), back_href="/return/new", back_label=t("return.change_employee")) }}
+
+{% if open_items %}
+<form id="return-form" class="form" method="post" action="/return/review">
+  {{ ui.csrf_field() }}
+  <input type="hidden" name="employee_id" value="{{ employee.id }}">
+  {{ m.form_error(errors) }}
+  {% call ui.card() %}
+    {{ ui.scan_input("code", t("return.scan_label"), "/return/scan", "#return-rows", mode="return", hint=t("return.scan_hint_list"),
+        ready_text=t("issue.scan_ready"), idle_text=t("issue.scan_idle"), added_text=t("return.ticked", name="{name}")) }}
+    <div class="btn-row">{{ ui.button(t("return.to_review"), icon="arrow-right", attrs={"data-scan-continue": true}) }}</div>
+    {% if errors and errors.issue_item_ids %}{{ ui.alert(t(errors.issue_item_ids), "error") }}{% endif %}
+  {% endcall %}
+  {% call ui.card(t("return.items_list"), flush=true) %}
+  {% call ui.table([t("assets.type") ~ " / " ~ t("assets.brand_model"), t("common.condition"), t("condition.note")], tbody_id="return-rows") %}
+    {% for i in open_items %}
+    <tr data-codes="{{ [i.asset_tag, i.serial_number, i.imei]|select|join(' ') }}" data-scan-label="{{ i.brand }} {{ i.model }}">
+      <td><label class="check"><input type="checkbox" name="issue_item_ids" value="{{ i.id }}"{% if i.id in selected %} checked{% endif %}>
+        <span><span class="cell-main">{{ m.type_name(i.type_builtin_key, i.type_name) }} · {{ i.brand }} {{ i.model }}</span><br>
+        <span class="cell-sub mono">{{ i.asset_tag or "" }}{% if i.asset_tag and i.serial_number %} · {% endif %}{{ i.serial_number or "" }}</span><br>
+        <span class="cell-sub">{{ i.issue_reference }} · {{ i.issued_at|date }}</span></span></label></td>
+      <td data-label="{{ t('common.condition') }}"><label class="sr-only" for="c-{{ i.id }}">{{ t("common.condition") }}</label>
+        <select class="select" id="c-{{ i.id }}" name="condition_{{ i.id }}">{% for c in conditions %}<option value="{{ c }}">{{ t("condition." ~ c) }}</option>{% endfor %}</select></td>
+      <td data-label="{{ t('condition.note') }}"><label class="sr-only" for="n-{{ i.id }}">{{ t("condition.note") }}</label>
+        <input class="input" id="n-{{ i.id }}" name="note_{{ i.id }}" type="text" autocomplete="off"></td>
+    </tr>
+    {% endfor %}
+  {% endcall %}
+  {% endcall %}
+</form>
+{% else %}
+{{ ui.empty_state(t("return.nothing_open"), none, "package-check", t("common.back"), "/return/new") }}
+{% endif %}
+{% endblock %}

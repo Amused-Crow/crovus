@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% import "pages/_macros.html" as m %}
+{% block title %}{{ t("nav.employees") }}{% endblock %}
+{% block content %}
+{% call ui.page_header(t("nav.employees")) %}
+  {{ ui.button(t("employees.gone"), href="/employees/gone", variant="secondary", icon="user-x") }}
+  {% if user.role != "readonly" %}{{ ui.button(t("employees.new"), href="/employees/new", variant="secondary", icon="plus") }}{% endif %}
+  {% if user.role == "admin" %}{{ ui.button(t("employees.sync_now"), type="button", variant="secondary", icon="refresh-cw", attrs={"hx-post": "/employees/sync", "hx-target": "#sync-status", "hx-swap": "innerHTML"}) }}{% endif %}
+{% endcall %}
+<div id="sync-status" class="small muted">{% include "pages/employees/_sync_status.html" %}</div>
+
+<form class="form-grid" method="get" action="/employees" role="search"
+      hx-get="/employees" hx-target="#employee-rows" hx-select="#employee-rows" hx-swap="outerHTML" hx-push-url="true"
+      hx-trigger="input changed delay:250ms from:#f-q, change from:#f-show, submit">
+  {{ ui.field("q", t("employees.search_label"), q, type="search", attrs={"autofocus": true, "autocomplete": "off"}) }}
+  {{ m.enum_select("show", t("common.show"), ["active","gone","all"], "employees.show_", show) }}
+</form>
+{% include "pages/employees/_rows.html" %}
+{% endblock %}

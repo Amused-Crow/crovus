@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Crovus (AmusedCrow) - Windows-installer, WiX v5. bron: Web2Print RS packaging/windows/Web2Print.wxs (aangepast)
+  Bouwen: packaging\windows\package.ps1 (zet de bestanden klaar in stage\ en roept wix build aan). Niet op Windows getest.
+  - Service Crovus onder een eigen virtueel account (NT SERVICE\Crovus), automatisch starten:
+    crovus.exe service (config C:\ProgramData\Crovus\config.toml)
+  - Data in %ProgramData%\Crovus, alleen voor SYSTEM, Administrators en de service. config.toml wordt nooit overschreven.
+  - Firewallregel "Crovus": inkomend TCP 8443 en 80, alleen profiel prive en domein. Andere poort in config.toml? Pas de regel aan.
+  - Startmenu: AmusedCrow > Crovus opent https://localhost:8443 (snelkoppeling met AmusedCrow-icoon).
+  - ProductCode is per build nieuw (package.ps1): een herbouw van dezelfde versie werkt een bestaande installatie bij (major upgrade).
+  - Eerste start zonder login (open modus); login aanzetten bij Instellingen > Gebruikers.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="Crovus" Manufacturer="AmusedCrow" Version="$(var.Version)" ProductCode="$(var.ProductCode)"
+           UpgradeCode="B1D4E7A2-5C38-4F19-8A6B-2D9E0F13C547" Scope="perMachine"
+           Language="1033" Codepage="1252" InstallerVersion="500" Compressed="yes">
+    <SummaryInformation Description="Crovus $(var.Version)" Manufacturer="AmusedCrow" />
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of Crovus is already installed." Schedule="afterInstallInitialize" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="ManufacturerFolder" Name="AmusedCrow">
+        <Directory Id="INSTALLFOLDER" Name="Crovus" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="StartMenuAmusedCrow" Name="AmusedCrow" />
+    </StandardDirectory>
+    <StandardDirectory Id="CommonAppDataFolder">
+      <Directory Id="DATAFOLDER" Name="Crovus" />
+    </StandardDirectory>
+
+    <ComponentGroup Id="Program" Directory="INSTALLFOLDER">
+      <Component Id="ServiceExe" Bitness="always64">
+        <File Id="CrovusExe" Source="$(var.Stage)\crovus.exe" KeyPath="yes" />
+        <ServiceInstall Id="CrovusService" Name="Crovus" DisplayName="Crovus"
+                        Description="Crovus by AmusedCrow: issue and return equipment."
+                        Type="ownProcess" Start="auto" ErrorControl="normal" Vital="yes"
+                        Account="NT SERVICE\Crovus"
+                        Arguments="service --config &quot;[DATAFOLDER]config.toml&quot;">
+          <util:ServiceConfig FirstFailureActionType="restart" SecondFailureActionType="restart"
+                              ThirdFailureActionType="none" RestartServiceDelayInSeconds="10" ResetPeriodInDays="1" />
+        </ServiceInstall>
+        <ServiceControl Id="CrovusServiceControl" Name="Crovus" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+      </Component>
+      <Files Include="$(var.Stage)\**">
+        <Exclude Files="$(var.Stage)\crovus.exe" />
+        <Exclude Files="$(var.Stage)\config.toml" />
+      </Files>
+    </ComponentGroup>
+
+    <!-- Data blijft bij een upgrade en bij verwijderen van het pakket staan (Permanent); config.toml wordt niet overschreven. -->
+    <!-- Nieuwe component-GUIDs sinds de naam Crovus (andere map/keypath dan GearTrack); UpgradeCode blijft gelijk. -->
+    <Component Id="DataFolder" Directory="DATAFOLDER" Guid="2C5495DD-B45D-4E61-8EC8-23204B5A88E5" Permanent="yes" NeverOverwrite="yes">
+      <CreateFolder />
+      <File Id="ConfigToml" Source="$(var.Stage)\config.toml" />
+    </Component>
+
+    <!-- Datamap afschermen (AVG): alleen SYSTEM, Administrators en de service. Alleen op de map zelf (geen /T). -->
+    <SetProperty Id="SecureDataFolder" Sequence="execute" Before="SecureDataFolder"
+                 Value="&quot;[System64Folder]icacls.exe&quot; &quot;[DATAFOLDER].&quot; /inheritance:r /grant:r *S-1-5-18:(OI)(CI)F *S-1-5-32-544:(OI)(CI)F &quot;NT SERVICE\Crovus:(OI)(CI)M&quot; /C /Q" />
+    <CustomAction Id="SecureDataFolder" BinaryRef="Wix4UtilCA_X64" DllEntry="WixQuietExec" Execute="deferred" Impersonate="no" Return="check" />
+
+    <SetProperty Id="FirewallClear" Sequence="execute" Before="FirewallClear"
+                 Value="&quot;[System64Folder]netsh.exe&quot; advfirewall firewall delete rule &quot;name=Crovus&quot;" />
+    <CustomAction Id="FirewallClear" BinaryRef="Wix4UtilCA_X64" DllEntry="WixQuietExec" Execute="deferred" Impersonate="no" Return="ignore" />
+    <!-- Regels van vóór de naamswijziging (GearTrack, Uitgifte RS; zelfde UpgradeCode): bij een major upgrade ruimt het oude pakket die niet op. -->
+    <SetProperty Id="FirewallClearOld" Sequence="execute" Before="FirewallClearOld"
+                 Value="&quot;[System64Folder]netsh.exe&quot; advfirewall firewall delete rule &quot;name=GearTrack&quot;" />
+    <CustomAction Id="FirewallClearOld" BinaryRef="Wix4UtilCA_X64" DllEntry="WixQuietExec" Execute="deferred" Impersonate="no" Return="ignore" />
+    <SetProperty Id="FirewallClearUitgifte" Sequence="execute" Before="FirewallClearUitgifte"
+                 Value="&quot;[System64Folder]netsh.exe&quot; advfirewall firewall delete rule &quot;name=Uitgifte RS&quot;" />
+    <CustomAction Id="FirewallClearUitgifte" BinaryRef="Wix4UtilCA_X64" DllEntry="WixQuietExec" Execute="deferred" Impersonate="no" Return="ignore" />
+    <SetProperty Id="FirewallAdd" Sequence="execute" Before="FirewallAdd"
+                 Value="&quot;[System64Folder]netsh.exe&quot; advfirewall firewall add rule &quot;name=Crovus&quot; dir=in action=allow protocol=TCP localport=8443,80 profile=private,domain" />
+    <CustomAction Id="FirewallAdd" BinaryRef="Wix4UtilCA_X64" DllEntry="WixQuietExec" Execute="deferred" Impersonate="no" Return="check" />
+    <SetProperty Id="FirewallRemove" Sequence="execute" Before="FirewallRemove"
+                 Value="&quot;[System64Folder]netsh.exe&quot; advfirewall firewall delete rule &quot;name=Crovus&quot;" />
+    <CustomAction Id="FirewallRemove" BinaryRef="Wix4UtilCA_X64" DllEntry="WixQuietExec" Execute="deferred" Impersonate="no" Return="ignore" />
+
+    <InstallExecuteSequence>
+      <Custom Action="SecureDataFolder" After="InstallServices" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+      <Custom Action="FirewallClear" After="SecureDataFolder" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+      <Custom Action="FirewallClearOld" After="FirewallClear" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+      <Custom Action="FirewallClearUitgifte" After="FirewallClearOld" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+      <Custom Action="FirewallAdd" After="FirewallClearUitgifte" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+      <Custom Action="FirewallRemove" After="StopServices" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+
+    <!-- Icoon in Apps en onderdelen; startmenu AmusedCrow > Crovus opent de webpagina. -->
+    <Icon Id="CrovusIco" SourceFile="$(var.Stage)\crovus.ico" />
+    <Property Id="ARPPRODUCTICON" Value="CrovusIco" />
+    <Component Id="StartMenuShortcut" Directory="StartMenuAmusedCrow" Guid="C021FD15-7C78-4E73-9090-6FE2DC6CFDFB">
+      <util:InternetShortcut Id="OpenCrovus" Name="Crovus" Target="https://localhost:8443/" Type="url"
+                             IconFile="[INSTALLFOLDER]crovus.ico" IconIndex="0" />
+      <RemoveFolder Id="RemoveStartMenuAmusedCrow" On="uninstall" />
+      <RegistryValue Root="HKLM" Key="Software\AmusedCrow\Crovus" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <!-- Installatiewizard: welkom → installatiemap → klaar; licentiescherm overgeslagen. -->
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <UI>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" Order="2" Condition="NOT Installed" />
+      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="2" />
+    </UI>
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="Crovus now runs as a Windows service. Open it from Start &gt; AmusedCrow &gt; Crovus, or go to https://localhost:8443. Login is off for now: turn it on under Settings &gt; Users." />
+
+    <Feature Id="Main" Title="Crovus" Level="1">
+      <ComponentGroupRef Id="Program" />
+      <ComponentRef Id="DataFolder" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+  </Package>
+</Wix>

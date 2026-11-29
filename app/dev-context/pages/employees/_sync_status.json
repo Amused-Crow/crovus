@@ -1,0 +1,36 @@
+{
+ "lang": "nl",
+ "langs": [
+  "de",
+  "en",
+  "nl"
+ ],
+ "user": {
+  "id": 1,
+  "username": "admin",
+  "display_name": "Marc de Vries",
+  "role": "admin"
+ },
+ "csrf": "dev-csrf",
+ "version": "0.1.0",
+ "nav": "employees",
+ "sync_states": [
+  {
+   "source": "entra",
+   "delta_link": "x",
+   "last_run_at": "2026-11-22T06:00:00Z",
+   "last_ok_at": "2026-11-22T06:00:00Z",
+   "last_error": null,
+   "last_count": 312
+  },
+  {
+   "source": "ldap",
+   "delta_link": null,
+   "last_run_at": "2026-11-22T07:00:00Z",
+   "last_ok_at": "2026-11-21T06:00:00Z",
+   "last_error": "timeout",
+   "last_count": 310
+  }
+ ],
+ "message": "Synchronisatie gestart."
+}

@@ -1,0 +1,32 @@
+{
+ "lang": "nl",
+ "langs": [
+  "de",
+  "en",
+  "nl"
+ ],
+ "user": {
+  "id": 1,
+  "username": "admin",
+  "display_name": "Marc de Vries",
+  "role": "admin"
+ },
+ "csrf": "dev-csrf",
+ "version": "0.1.0",
+ "nav": "documents",
+ "document": {
+  "id": 21,
+  "issue_id": 11,
+  "return_id": null,
+  "file_path": "x",
+  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "status": "pending",
+  "scan_path": null,
+  "scan_sha256": null,
+  "created_at": "2026-11-22T10:15:00Z",
+  "updated_at": "2026-11-22T10:15:00Z",
+  "reference": "I-7F3A9C21",
+  "employee_id": 3,
+  "employee_name": "Sanne Jansen"
+ }
+}

@@ -1,0 +1,11 @@
+/target
+**/target
+/data/
+*.db
+*.db-wal
+*.db-shm
+config.toml
+secret.key
+*.pem
+*.pfx
+.DS_Store

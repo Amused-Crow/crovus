@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% block title %}{{ t("settings.title") }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t("settings.title")) }}
+{% set groups = [
+  ("group_org", [("general","/settings/general","sliders-horizontal"),("users","/settings/users","users"),("sync","/settings/sync","refresh-cw"),("audit","/audit","scroll-text")]),
+  ("group_docs", [("letterhead","/settings/letterhead","file-text"),("agreements","/settings/agreements","file-signature")]),
+  ("group_equipment", [("asset_types","/asset-types","package"),("labels","/settings/labels","scan-barcode"),("printer","/settings/printer","printer"),("import","/import","upload")]),
+] %}
+<div class="settings-groups">
+{% for g, items in groups %}
+  <section class="settings-group" aria-labelledby="sg-{{ g }}">
+    <h2 id="sg-{{ g }}">{{ t("settings." ~ g) }}</h2>
+    <ul class="settings-list">
+      {% for k, url, ic in items %}
+      <li><a href="{{ url }}">{{ ui.icon(ic) }}<span class="settings-text"><span class="settings-title">{{ t("nav.audit") if k == "audit" else t("settings.tab_" ~ k) }}</span><span class="settings-desc">{{ t("settings.desc_" ~ k) }}</span></span>{{ ui.icon("chevron-right") }}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% block title %}{{ t("settings.tab_labels") }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t("settings.tab_labels"), lead=t("labels.settings_intro"), back_href="/settings", back_label=t("settings.title")) }}
+<form class="form card" method="post" action="/settings/labels"><div class="card-body form">
+  {{ ui.csrf_field() }}
+  {{ ui.field("prefix", t("labels.prefix"), values.prefix, error=errors.prefix, hint=t("labels.prefix_hint"), required=true, attrs={"maxlength": 10}) }}
+  {{ ui.select("mode", t("labels.mode"), [["sheet", t("labels.mode_sheet")], ["printer", t("labels.mode_printer")]], value=values.mode, error=errors.mode, required=true) }}
+  <div class="grid-2">
+    {{ ui.field("width_mm", t("labels.width"), values.width_mm, type="number", error=errors.width_mm, attrs={"min": 20, "max": 150, "step": "0.1"}) }}
+    {{ ui.field("height_mm", t("labels.height"), values.height_mm, type="number", error=errors.height_mm, attrs={"min": 15, "max": 150, "step": "0.1"}) }}
+  </div>
+  {{ ui.select("printer", t("labels.printer_name"), options, value=values.printer, placeholder=t("settings.printer_default"),
+               hint=t("settings.printer_none") if none_found else t("settings.printer_hint_" ~ os),
+               error=errors.printer or ("settings.printer_missing" if missing else none)) }}
+  <div class="btn-row">
+    {{ ui.button(t("common.save")) }}
+    {{ ui.button(t("labels.test_print"), type="button", variant="secondary", icon="printer", attrs={"hx-post": "/settings/labels/test", "hx-include": "closest form", "hx-target": "#label-print-result"}) }}
+  </div>
+  <div id="label-print-result" aria-live="polite"></div>
+</div></form>
+{% endblock %}

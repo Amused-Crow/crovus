@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% import "pages/_macros.html" as m %}
+{% block title %}{{ t("assets.edit") if asset else t("assets.new") }}{% endblock %}
+{% block content %}
+{% set v = values or {} %}
+{{ ui.page_header(t("assets.edit") if asset else t("assets.new"), back_href=("/assets/" ~ asset.id) if asset else "/assets", back_label=t("common.back")) }}
+
+<form class="form card" method="post" action="{{ '/assets/' ~ asset.id if asset else '/assets' }}">
+ <div class="card-body form">
+  {{ ui.csrf_field() }}
+  {{ m.form_error(errors) }}
+  {{ m.type_select("asset_type_id", t("assets.type"), types, v.asset_type_id or (asset.asset_type_id if asset else none), error=errors.asset_type_id, required=true,
+        attrs=' hx-get="/assets/fields" hx-target="#custom-fields" hx-swap="innerHTML" hx-trigger="change" autofocus') }}
+  <div class="form-grid">
+    {{ ui.field("brand", t("assets.brand"), v.brand if v.brand is defined else (asset.brand if asset else ""), error=errors.brand) }}
+    {{ ui.field("model", t("assets.model"), v.model if v.model is defined else (asset.model if asset else ""), error=errors.model) }}
+    {{ ui.field("asset_tag", t("assets.tag"), v.asset_tag if v.asset_tag is defined else (asset.asset_tag if asset else ""), error=errors.asset_tag, hint=t("assets.tag_hint")) }}
+    {{ ui.field("serial_number", t("assets.serial"), v.serial_number if v.serial_number is defined else (asset.serial_number if asset else ""), error=errors.serial_number) }}
+    {{ ui.field("imei", t("assets.imei"), v.imei if v.imei is defined else (asset.imei if asset else ""), error=errors.imei) }}
+    {{ ui.field("purchase_date", t("assets.purchase_date"), v.purchase_date if v.purchase_date is defined else (asset.purchase_date if asset else ""), type="date", error=errors.purchase_date) }}
+  </div>
+  {{ ui.textarea("notes", t("assets.notes"), v.notes if v.notes is defined else (asset.notes if asset else "")) }}
+  <div id="custom-fields" class="form">{% include "pages/assets/_fields.html" %}</div>
+  <div class="btn-row">
+    {{ ui.button(t("common.save")) }}
+    {{ ui.button(t("common.cancel"), href=("/assets/" ~ asset.id) if asset else "/assets", variant="secondary") }}
+  </div>
+ </div>
+</form>
+{% endblock %}

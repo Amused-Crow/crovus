@@ -1,0 +1,90 @@
+{
+ "lang": "nl",
+ "langs": [
+  "de",
+  "en",
+  "nl"
+ ],
+ "user": {
+  "id": 1,
+  "username": "admin",
+  "display_name": "Marc de Vries",
+  "role": "admin"
+ },
+ "csrf": "dev-csrf",
+ "version": "0.1.0",
+ "nav": "employees",
+ "employees": [
+  {
+   "id": 3,
+   "source": "entra",
+   "external_id": "g1",
+   "employee_number": "10432",
+   "name": "Sanne Jansen",
+   "email": "sanne.jansen@example.com",
+   "department": "Front office",
+   "preferred_lang": "nl-NL",
+   "enabled": true,
+   "removed_at": null,
+   "last_seen_at": "2026-11-22T06:00:00Z",
+   "open_items": 2
+  },
+  {
+   "id": 4,
+   "source": "entra",
+   "external_id": "g2",
+   "employee_number": "10433",
+   "name": "Jörg Müller-Östergaard",
+   "email": "j.mueller@example.com",
+   "department": "Housekeeping",
+   "preferred_lang": "de-DE",
+   "enabled": true,
+   "removed_at": null,
+   "last_seen_at": "2026-11-22T06:00:00Z",
+   "open_items": 0
+  },
+  {
+   "id": 5,
+   "source": "manual",
+   "external_id": null,
+   "employee_number": null,
+   "name": "Pieter de Boer",
+   "email": null,
+   "department": "Techniek",
+   "preferred_lang": null,
+   "enabled": true,
+   "removed_at": null,
+   "last_seen_at": null,
+   "open_items": 1
+  },
+  {
+   "id": 6,
+   "source": "entra",
+   "external_id": "g3",
+   "employee_number": "10101",
+   "name": "Lotte Visser",
+   "email": "lotte@example.com",
+   "department": "Keuken",
+   "preferred_lang": "nl",
+   "enabled": false,
+   "removed_at": "2026-11-10T06:00:00Z",
+   "last_seen_at": "2026-11-09T06:00:00Z",
+   "open_items": 2
+  }
+ ],
+ "total": 312,
+ "page": 1,
+ "pages": 7,
+ "q": "",
+ "show": "active",
+ "sync_states": [
+  {
+   "source": "entra",
+   "delta_link": "x",
+   "last_run_at": "2026-11-22T06:00:00Z",
+   "last_ok_at": "2026-11-22T06:00:00Z",
+   "last_error": null,
+   "last_count": 312
+  }
+ ]
+}

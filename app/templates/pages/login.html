@@ -1,0 +1,15 @@
+{% extends "base_auth.html" %}
+{% import "components/ui.html" as ui %}
+{% block title %}{{ t("login.title") }}{% endblock %}
+{% block content %}
+<h1>{{ t("login.title") }}</h1>
+<form class="form" method="post" action="/login">
+  {{ ui.csrf_field() }}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% if error %}{{ ui.alert(t(error), "error") }}{% endif %}
+  {{ ui.field("username", t("login.username"), username, required=true, autocomplete="username", attrs={"autofocus": true, "autocapitalize": "none", "spellcheck": "false"}) }}
+  {{ ui.field("password", t("login.password"), "", type="password", required=true, autocomplete="current-password") }}
+  {{ ui.button(t("login.submit"), block=true, size="lg") }}
+  <p class="field-hint">{{ t("login.hint") }}</p>
+</form>
+{% endblock %}

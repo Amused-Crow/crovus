@@ -1,0 +1,25 @@
+{
+ "lang": "nl",
+ "langs": [
+  "de",
+  "en",
+  "nl"
+ ],
+ "user": {
+  "id": 1,
+  "username": "admin",
+  "display_name": "Marc de Vries",
+  "role": "admin"
+ },
+ "csrf": "dev-csrf",
+ "version": "0.1.0",
+ "nav": "settings",
+ "first": {
+  "kind": "first",
+  "file_path": "letterhead/first-abcd1234.pdf",
+  "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "uploaded_at": "2026-11-10T12:00:00Z"
+ },
+ "continuation": null,
+ "errors": {}
+}

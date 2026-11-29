@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% import "pages/_macros.html" as m %}
+{% block title %}{{ t("settings.tab_letterhead") }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t("settings.tab_letterhead"), lead=t("settings.letterhead_intro"), back_href="/settings", back_label=t("settings.title")) }}
+{{ m.form_error(errors) }}
+<div class="grid-2">
+{% for kind, lh in [("first", first), ("continuation", continuation)] %}
+{% call ui.card(t("settings.letterhead_" ~ kind)) %}
+<div class="form">
+  {% if lh %}
+  <p class="muted">{{ t("settings.uploaded_on", datetime=lh.uploaded_at|datetime) }}</p>
+  <div class="btn-row">
+    {{ ui.button(t("common.view"), href="/settings/letterhead/" ~ kind ~ "/pdf", variant="secondary", icon="eye", attrs={"target": "_blank", "rel": "noopener", "hx-boost": "false"}) }}
+    {{ ui.dialog_button("del-" ~ kind, t("common.delete"), variant="ghost", icon="trash-2") }}
+  </div>
+  {{ ui.confirm("del-" ~ kind, t("settings.confirm_remove_letterhead"), t("common.delete"), t("common.cancel"), "/settings/letterhead/" ~ kind ~ "/delete", danger=true) }}
+  {% else %}<p class="muted">{{ t("settings.letterhead_none") }}</p>{% endif %}
+  <form class="form" method="post" action="/settings/letterhead?_csrf={{ csrf }}" enctype="multipart/form-data" hx-boost="false">
+    <input type="hidden" name="kind" value="{{ kind }}">
+    <div class="field{% if errors[kind] %} has-error{% endif %}"><label class="field-label" for="lh-{{ kind }}">{{ t("settings.upload_pdf") }}</label>
+      <input class="input" id="lh-{{ kind }}" type="file" name="file" accept="application/pdf" required>
+      {% if errors[kind] %}<p class="field-error">{{ t(errors[kind]) }}</p>{% endif %}</div>
+    <div class="btn-row">{{ ui.button(t("common.upload"), variant="secondary", icon="upload") }}</div>
+  </form>
+</div>
+{% endcall %}
+{% endfor %}
+</div>
+<div class="btn-row">{{ ui.button(t("settings.letterhead_preview"), href="/settings/letterhead/preview.pdf", variant="secondary", icon="eye", attrs={"target": "_blank", "rel": "noopener", "hx-boost": "false"}) }}</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% block title %}{{ t("issue.title") }}{% endblock %}
+{% block content %}
+{{ ui.stepper([t("issue.step_employee"), t("issue.step_items"), t("issue.step_sign")], 1, t("issue.steps")) }}
+{{ ui.page_header(t("issue.select_employee")) }}
+<form class="form" method="get" action="/employees/search" role="search"
+      hx-get="/employees/search" hx-target="#picker" hx-swap="innerHTML" hx-trigger="input changed delay:150ms, submit" hx-push-url="false">
+  <input type="hidden" name="next" value="/issue/items">
+  {{ ui.field("q", t("issue.employee_search"), q, type="search", hint=t("issue.employee_hint"), attrs={"autofocus": true, "autocomplete": "off", "data-picker-input": true, "aria-controls": "picker"}) }}
+</form>
+<div id="picker" aria-live="polite">{% include "pages/employees/_picker.html" %}</div>
+{% endblock %}

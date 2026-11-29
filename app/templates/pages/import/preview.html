@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% block title %}{{ t("import.title") }}{% endblock %}
+{% block content %}
+{{ ui.stepper([t("import.step_upload"), t("import.step_map"), t("import.step_preview")], 3, t("issue.steps")) }}
+{{ ui.page_header(t("import.preview_title")) }}
+<section class="stats" aria-label="{{ t('import.summary') }}">
+  {{ ui.stat(t("import.created"), report.created) }}
+  {{ ui.stat(t("import.updated"), report.updated) }}
+  {{ ui.stat(t("import.issued"), report.issued) }}
+  {{ ui.stat(t("import.errors"), report.errors|length, tone=("attention" if report.errors else none)) }}
+</section>
+{% if report.errors %}
+{% call ui.card(t("import.error_report"), flush=true) %}
+<p class="card-body field-hint">{{ t("import.error_hint") }}</p>
+{% call ui.table([t("import.line"), t("import.problem")], stack=false) %}
+  {% for e in report.errors %}<tr><td class="num">{{ e[0] }}</td><td>{{ t(e[1]) }}</td></tr>{% endfor %}
+{% endcall %}
+{% endcall %}
+{% endif %}
+<form class="btn-row" method="post" action="/import/confirm">
+  {{ ui.csrf_field() }}
+  <input type="hidden" name="token" value="{{ token }}">
+  {% for k, v in mapping|items %}<input type="hidden" name="map_{{ k }}" value="{{ v }}">{% endfor %}
+  {{ ui.button(t("import.confirm", n=report.created + report.updated), icon="check", size="lg", attrs={"autofocus": true}) }}
+  {{ ui.button(t("common.cancel"), href="/import", variant="secondary", size="lg") }}
+</form>
+{% endblock %}

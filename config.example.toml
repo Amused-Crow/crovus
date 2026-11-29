@@ -1,0 +1,25 @@
+# Crovus — bootstrap-config. Eigenaar: BE1. Alle sleutels zijn optioneel (standaard tussen haakjes).
+# Functionele instellingen (taal, printer, sync, bewaartermijn) staan in de app onder Instellingen.
+# Standaardlocatie: Windows/macOS <data_dir>\config.toml, Debian /etc/crovus/config.toml. Anders: --config PAD.
+
+[server]
+listen = "0.0.0.0:8443"        # HTTPS met tls_cert/tls_key, of zelfgetekend (tls_self_signed), anders HTTP (waarschuwing)
+tls_cert = ""                  # PEM, bv. C:\ProgramData\Crovus\tls\cert.pem
+tls_key = ""                   # PEM
+tls_self_signed = true         # geen tls_cert/tls_key: zelfgetekend certificaat in <data_dir>/tls (browser waarschuwt); false = alleen HTTP
+http_redirect_port = 0         # bv. 80: stuurt door naar HTTPS; 0 = uit
+session_hours = 12
+max_upload_mb = 25             # briefpapier, scan, import
+
+[paths]
+# data_dir = "D:\\Crovus"   # weglaten = Windows C:\ProgramData\Crovus, Debian /var/lib/crovus, macOS /Library/Application Support/Crovus
+qpdf = ""                      # leeg = <map van binary>/third-party/qpdf/bin/qpdf(.exe), dan PATH
+
+[log]
+level = "info"                 # tracing-filter
+keep_days = 30                 # dagbestanden in <data_dir>/logs
+
+[backup]
+target_dir = ""                # netwerkshare/map; leeg = geen backup (waarschuwing op dashboard)
+time = "02:30"                 # lokale tijd
+keep = 14                      # aantal DB-backups

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% import "pages/_macros.html" as m %}
+{% block title %}{{ t("labels.title") }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t("labels.title"), lead=t("labels.intro"), back_href="/assets", back_label=t("nav.assets")) }}
+
+<form class="form-grid" method="get" action="/labels" role="search">
+  {{ ui.field("q", t("assets.search_label"), q, type="search", placeholder=t("assets.search_placeholder"), attrs={"autocomplete": "off"}) }}
+  <div class="field">
+    <span class="field-label">{{ t("labels.filter") }}</span>
+    <input type="hidden" name="missing" value="0">
+    {{ ui.checkbox("missing", t("labels.only_missing"), checked=missing, value="1") }}
+  </div>
+  <div class="btn-row">{{ ui.button(t("common.search"), icon="search") }}</div>
+</form>
+
+<form class="form" method="post" hx-boost="false">
+  {{ ui.csrf_field() }}
+  <p class="muted small">{{ t("common.results", n=total) }}</p>
+  {% call ui.table([ui.checkbox("select_all", t("labels.select_all"), attrs={"data-label-select-all": true}), t("assets.type"), t("assets.brand_model"), t("assets.serial"), t("assets.tag")], empty=not assets, empty_title=t("assets.none")) %}
+    {% for a in assets %}
+    <tr>
+      <td>{{ ui.checkbox("ids[]", t("labels.select_asset", name=(a.brand ~ " " ~ a.model)|trim), checked=a.id in selected, value=a.id, attrs={"data-label-select": true}) }}</td>
+      <td data-label="{{ t('assets.type') }}">{{ m.type_name(a.type_builtin_key, a.type_name) }}</td>
+      <td data-label="{{ t('assets.brand_model') }}"><a href="/assets/{{ a.id }}">{{ a.brand }} {{ a.model }}</a></td>
+      <td data-label="{{ t('assets.serial') }}" class="mono">{{ a.serial_number or "—" }}</td>
+      <td data-label="{{ t('assets.tag') }}" class="mono">{% if a.asset_tag %}{{ a.asset_tag }}{% else %}{{ ui.badge(t("labels.no_tag"), "warning") }}{% endif %}</td>
+    </tr>
+    {% endfor %}
+  {% endcall %}
+
+  {% if mode == "sheet" %}
+  {{ ui.select("skip", t("labels.first_free"), skip_options, value="0", hint=t("labels.first_free_hint")) }}
+  {% endif %}
+  <div class="btn-row">
+    {{ ui.button(t("labels.create_tags"), icon="scan-barcode", attrs={"formaction": "/labels/tags", "hx-boost": "false"}) }}
+    {{ ui.button(t("labels.download_pdf"), variant="secondary", icon="download", attrs={"formaction": "/labels/pdf", "hx-boost": "false"}) }}
+    {{ ui.button(t("labels.print"), variant="secondary", icon="printer", attrs={"formaction": "/labels/print", "hx-boost": "false"}) }}
+  </div>
+  {{ ui.pagination(page, pages, "/labels?q=" ~ (q|urlencode) ~ "&missing=" ~ ("1" if missing else "0") ~ "&ids=" ~ ids_csv, t("common.previous"), t("common.next"), t("common.page_of", n=page, total=pages)) }}
+</form>
+{% endblock %}

@@ -1,0 +1,51 @@
+# Eigenaar: BE1. Nieuwe dependency nodig? Vraag BE1; voeg hem dan hier toe onder [workspace.dependencies].
+[workspace]
+resolver = "3"
+members = ["app", "crates/db", "crates/directory", "crates/docs"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+
+[workspace.dependencies]
+db = { path = "crates/db" }
+directory = { path = "crates/directory" }
+docs = { path = "crates/docs" }
+
+anyhow = "1"
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+sha2 = "0.11"
+getrandom = "0.3"
+sqlx = { version = "0.9", default-features = false, features = ["sqlite", "runtime-tokio", "migrate", "macros", "json"] }
+argon2 = "0.5"
+chacha20poly1305 = "0.10"
+hex = "0.4"
+ldap3 = { version = "0.11", default-features = false, features = ["tls-rustls"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+typst-as-lib = { version = "0.18", features = ["typst-kit-embed-fonts", "typst-kit-fonts"] }
+typst-pdf = "0.15"
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+qrcode = { version = "0.15", default-features = false, features = ["svg"] }
+barcoders = { version = "2", default-features = false, features = ["svg"] }
+axum = { version = "0.8", features = ["multipart"] }
+axum-server = { version = "0.9", features = ["tls-rustls-ring"] }
+minijinja = { version = "3", features = ["serde", "urlencode"] }
+rust-embed = "8"
+tower-http = { version = "0.6", features = ["trace", "limit", "catch-panic"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tracing-appender = "0.2"
+jiff = "0.2"
+base64 = "0.22"
+csv = "1"
+calamine = "0.31"
+serde_urlencoded = "0.7"
+percent-encoding = "2"
+rcgen = { version = "0.14", default-features = false, features = ["ring", "pem"] }
+windows-service = "0.8"
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Graphics_Printing", "Win32_Security", "Win32_Storage_Xps"] }

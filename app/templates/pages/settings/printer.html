@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% block title %}{{ t("settings.tab_printer") }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t("settings.tab_printer"), back_href="/settings", back_label=t("settings.title")) }}
+<form class="form card" method="post" action="/settings/printer"><div class="card-body form">
+  {{ ui.csrf_field() }}
+  {{ ui.select("printer", t("settings.printer_name"), options, value=printer, placeholder=t("settings.printer_default"),
+               hint=t("settings.printer_none") if none_found else t("settings.printer_hint_" ~ os),
+               error="settings.printer_missing" if missing else none) }}
+  <div class="btn-row">
+    {{ ui.button(t("common.save")) }}
+    {{ ui.button(t("settings.printer_test"), type="button", variant="secondary", icon="printer", attrs={"hx-post": "/settings/printer/test", "hx-include": "closest form", "hx-target": "#print-result"}) }}
+  </div>
+  <div id="print-result" aria-live="polite">{% if result %}{% set ok = result.ok %}{% set message = result.message %}{% include "pages/documents/_print_result.html" %}{% endif %}</div>
+</div></form>
+{% endblock %}

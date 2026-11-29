@@ -1,0 +1,37 @@
+{#- Eigen velden + formulier nieuw veld. Fragment; context: type, fields, kinds, errors. -#}
+{% import "components/ui.html" as ui %}
+{% import "pages/_macros.html" as m %}
+<div class="form">
+{{ m.form_error(errors) }}
+{% if fields %}
+{% for f in fields %}
+<form class="form card-body" method="post" action="/asset-types/{{ type.id }}/fields/{{ f.id }}" hx-post="/asset-types/{{ type.id }}/fields/{{ f.id }}" hx-target="#field-list" hx-swap="innerHTML">
+  {{ ui.csrf_field() }}
+  <input type="hidden" name="key" value="{{ f.key }}">
+  <div class="form-grid">
+    {{ ui.field("label", t("asset_types.field_label"), f.label, required=true, id="l-" ~ f.id) }}
+    {{ m.enum_select("kind", t("asset_types.field_kind"), kinds, "field_kind.", f.kind, id="k-" ~ f.id) }}
+  </div>
+  {% if f.kind == "select" %}{{ ui.textarea("options", t("asset_types.field_options"), f.options, hint=t("asset_types.options_hint"), id="o-" ~ f.id) }}{% else %}<input type="hidden" name="options" value="">{% endif %}
+  {{ ui.checkbox("required", t("asset_types.field_required"), f.required) }}
+  <div class="btn-row">
+    {{ ui.button(t("common.save"), variant="secondary", size="sm") }}
+    {{ ui.button(t("common.delete"), variant="ghost", size="sm", icon="trash-2", attrs={"formaction": "/asset-types/" ~ type.id ~ "/fields/" ~ f.id ~ "/delete", "hx-post": "/asset-types/" ~ type.id ~ "/fields/" ~ f.id ~ "/delete", "hx-confirm": t("asset_types.confirm_delete_field")}) }}
+  </div>
+</form>
+<hr>
+{% endfor %}
+{% else %}<p class="muted">{{ t("asset_types.no_fields") }}</p>{% endif %}
+
+<h3>{{ t("asset_types.add_field") }}</h3>
+<form class="form" method="post" action="/asset-types/{{ type.id }}/fields" hx-post="/asset-types/{{ type.id }}/fields" hx-target="#field-list" hx-swap="innerHTML">
+  {{ ui.csrf_field() }}
+  <div class="form-grid">
+    {{ ui.field("label", t("asset_types.field_label"), "", required=true, error=errors.label, id="n-label") }}
+    {{ m.enum_select("kind", t("asset_types.field_kind"), kinds, "field_kind.", "text", id="n-kind") }}
+  </div>
+  {{ ui.textarea("options", t("asset_types.field_options"), "", hint=t("asset_types.options_hint"), id="n-options", rows=2) }}
+  {{ ui.checkbox("required", t("asset_types.field_required"), false, id="n-required") }}
+  <div class="btn-row">{{ ui.button(t("common.add"), icon="plus") }}</div>
+</form>
+</div>

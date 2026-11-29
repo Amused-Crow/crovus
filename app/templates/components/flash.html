@@ -1,0 +1,4 @@
+{#- Eigenaar: FE1. Inhoud van <div id="flash">: base.html bij volledige pagina's, en BE1 rendert dit los bij
+    htmx-fouten (HX-Retarget: #flash). Context: flash = {kind: ok|warn|error, text} (tekst al vertaald). -#}
+{% import "components/ui.html" as ui %}
+{%- if flash %}{{ ui.flash(flash.kind, flash.text) }}{% endif %}

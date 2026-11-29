@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% import "pages/_macros.html" as m %}
+{% block title %}{{ t("issue.title") }}{% endblock %}
+{% block content %}
+<div id="review-main" class="form">
+{{ ui.stepper([t("issue.step_employee"), t("issue.step_items"), t("issue.step_sign")], 3, t("issue.steps")) }}
+{{ ui.page_header(t("issue.review_title", name=employee.name)) }}
+
+<form id="review-form" class="form" method="post" action="/issue">
+  {{ ui.csrf_field() }}
+  <input type="hidden" name="employee_id" value="{{ employee.id }}">
+  {% if agreement %}<input type="hidden" name="agreement_id" value="{{ agreement.id }}">{% endif %}
+  {% for it in items %}
+  <input type="hidden" name="asset_ids" value="{{ it.asset.id }}">
+  <input type="hidden" name="condition_{{ it.asset.id }}" value="{{ it.condition }}">
+  <input type="hidden" name="note_{{ it.asset.id }}" value="{{ it.note }}">
+  {% endfor %}
+  {{ m.form_error(errors) }}
+
+  <div class="grid-2">
+    {% call ui.card(t("issue.items_list") ~ " (" ~ t("issue.item_count", n=items|length) ~ ")", flush=true) %}
+    {% call ui.table([t("assets.type"), t("assets.brand_model"), t("common.condition")]) %}
+      {% for it in items %}
+      <tr><td>{{ m.type_name(it.asset.type_builtin_key, it.asset.type_name) }}</td>
+        <td data-label="{{ t('assets.brand_model') }}"><span class="cell-main">{{ it.asset.brand }} {{ it.asset.model }}</span><div class="cell-sub mono">{{ it.asset.asset_tag or it.asset.serial_number or "" }}</div>{% if it.note %}<div class="cell-sub">{{ it.note }}</div>{% endif %}</td>
+        <td data-label="{{ t('common.condition') }}">{{ ui.condition_badge(it.condition) }}</td></tr>
+      {% endfor %}
+    {% endcall %}
+    <div class="card-body">
+      <p><a class="tap-link" href="/issue/items?employee_id={{ employee.id }}{% for it in items %}&asset_ids={{ it.asset.id }}{% endfor %}">{{ t("issue.back_to_items") }}</a></p>
+      {{ m.enum_select("doc_lang", t("issue.doc_lang"), langs, "lang.", doc_lang,
+           attrs=' hx-post="/issue/review" hx-include="#review-form" hx-target="#review-main" hx-select="#review-main" hx-swap="outerHTML" hx-trigger="change"') }}
+      <p class="field-hint">{{ t("issue.doc_lang_hint") }}</p>
+    </div>
+    {% endcall %}
+
+    {% call ui.card(agreement.name ~ " · v" ~ agreement.version) %}
+    <div class="agreement" tabindex="0" role="region" aria-label="{{ t('issue.agreement') }}">{{ agreement_html|safe }}</div>
+    {% endcall %}
+  </div>
+
+  {% call ui.card(t("issue.sign_title"), featured=true) %}
+  <div class="form">
+    <p>{{ t("issue.sign_intro", name=employee.name) }}</p>
+    {{ ui.signature_pad("signature", true, t("issue.sign_here"), t("issue.clear_signature"), t("error.signature_missing")) }}
+    {% if errors and errors.signature %}{{ ui.alert(t(errors.signature), "error") }}{% endif %}
+    <div class="btn-row">
+      {{ ui.button(t("issue.finish"), name="mode", value="screen", icon="check", size="lg") }}
+      {{ ui.button(t("issue.print_paper"), name="mode", value="paper", variant="secondary", icon="printer", size="lg", attrs={"formnovalidate": true}) }}
+    </div>
+    {% if not printer_set %}<p class="field-hint">{{ t("issue.no_printer") }}</p>{% endif %}
+  </div>
+  {% endcall %}
+</form>
+</div>
+{% endblock %}

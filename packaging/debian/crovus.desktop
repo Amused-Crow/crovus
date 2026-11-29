@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Crovus
+GenericName=AmusedCrow Crovus
+Comment=Uitgifte en inname van apparatuur (opent https://localhost:8443)
+Exec=xdg-open https://localhost:8443/
+Icon=crovus
+Terminal=false
+Categories=Office;

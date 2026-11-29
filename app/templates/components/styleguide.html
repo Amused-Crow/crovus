@@ -1,0 +1,168 @@
+{#- Eigenaar: FE1. Stijlgids: alle componenten met voorbeelden. Alleen via /_dev/components/styleguide.html (debug).
+    Let op: dit is een ontwikkelpagina; de voorbeeldteksten staan hier letterlijk (Engels), in echte schermen altijd t(). -#}
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% block title %}Styleguide · {{ t("app.name") }}{% endblock %}
+{% block content %}
+
+{% call ui.page_header("Design system", lead="Every component FE2 builds screens from. Calm light theme of the AmusedCrow house style; dark follows the device setting. Copy the macro calls from the template source.", back_href="/", back_label="Dashboard") %}
+  {{ ui.button("Return", variant="secondary", icon="undo-2", href="#") }}
+  {{ ui.button("Issue", icon="package-plus", href="#") }}
+{% endcall %}
+
+<section class="sg-section" aria-labelledby="sg-flow">
+  <h2 id="sg-flow">Issue flow: stepper, scan field, item list</h2>
+  {{ ui.stepper(["Employee", "Items", "Agreement", "Sign", "Done"], 2, label="Issue progress") }}
+  <div class="grid-2">
+    {% call ui.card("Scan items for Sanne de Vries") %}
+      <div class="form">
+        {{ ui.scan_input("code", "Asset tag, serial number or IMEI", "/issue/scan", "#items", placeholder="Scan or type a code", hint="Each scan adds one line. Press Enter to add a typed code.", ready_text="Ready to scan", idle_text="Click to scan", added_text="Added: {name}", dup_text="{name} is already in the list.") }}
+        <div class="scan-msg" aria-hidden="true">{{ ui.scan_error('This item is already issued to Tom Bakker. Return it first.') }}</div>
+      </div>
+    {% endcall %}
+    {% call ui.card("Employee") %}
+      {{ ui.meta_list([["Name", "Sanne de Vries"], ["Employee ID", "100482"], ["Department", "Front office"], ["Language", "Dutch"], ["Source", none]]) }}
+    {% endcall %}
+  </div>
+  {% call ui.table(["Item", "Serial number", "Asset tag", "Condition", ["", "actions"]], tbody_id="items") %}
+    <tr data-codes="lt-0042 5cg1234xyz" data-scan-label="Laptop · HP EliteBook 840">
+      <td><span class="cell-main">Laptop</span><br><span class="cell-sub">HP EliteBook 840 G9</span></td>
+      <td data-label="Serial number" class="mono">5CG1234XYZ</td>
+      <td data-label="Asset tag" class="mono">LT-0042</td>
+      <td data-label="Condition">{{ ui.condition_badge("good") }}</td>
+      <td class="is-actions">{{ ui.button("Remove", variant="ghost", type="button", size="sm", icon="trash-2") }}</td>
+    </tr>
+    <tr class="is-new" data-codes="ph-0107 356938035643809" data-scan-label="Phone · iPhone 14">
+      <td><span class="cell-main">Phone</span><br><span class="cell-sub">Apple iPhone 14</span></td>
+      <td data-label="Serial number" class="mono">F17GQ2XYPLJM</td>
+      <td data-label="Asset tag" class="mono">PH-0107</td>
+      <td data-label="Condition">{{ ui.condition_badge("damaged") }}</td>
+      <td class="is-actions">{{ ui.button("Remove", variant="ghost", type="button", size="sm", icon="trash-2") }}</td>
+    </tr>
+  {% endcall %}
+  <div class="btn-row is-end">
+    {{ ui.button("Back", variant="secondary", type="button", icon="arrow-left") }}
+    {{ ui.button("Next", type="button", size="lg") }}
+  </div>
+</section>
+
+<section class="sg-section" aria-labelledby="sg-sign">
+  <h2 id="sg-sign">Signature</h2>
+  {% call ui.card(featured=true) %}
+    <form class="form" method="post" action="#" hx-boost="false" id="sg-sign-form">
+      {{ ui.csrf_field() }}
+      {{ ui.signature_pad("signature", label="Sign here", clear_label="Clear signature", required_message="A signature is required.", hint="By signing you confirm receipt of 2 items.") }}
+      <div class="btn-row is-end">
+        {{ ui.button("Print and sign on paper", variant="secondary", icon="printer", attrs={"data-sig-skip": true, "type": "button"}) }}
+        {{ ui.button("Finish and issue", icon="check", size="lg") }}
+      </div>
+    </form>
+  {% endcall %}
+</section>
+
+<section class="sg-section" aria-labelledby="sg-btn">
+  <h2 id="sg-btn">Buttons</h2>
+  <div class="sg-row">
+    {{ ui.button("Save", type="button") }}
+    {{ ui.button("Cancel", variant="secondary", type="button") }}
+    {{ ui.button("Edit", variant="ghost", type="button", icon="pen-line") }}
+    {{ ui.button("Retire", variant="danger", type="button", icon="trash-2") }}
+    {{ ui.button("Download PDF", variant="link", type="button") }}
+  </div>
+  <div class="sg-row">
+    {{ ui.button("Finish and issue", size="lg", icon="check", type="button") }}
+    {{ ui.button("Print", variant="secondary", size="sm", icon="printer", type="button") }}
+    {{ ui.button("Search", variant="secondary", icon="search", icon_only=true, type="button") }}
+    {{ ui.button("Disabled", disabled=true, type="button") }}
+    <form class="htmx-request">{{ ui.button("Saving", attrs={"disabled": true}) }}</form>
+  </div>
+</section>
+
+<section class="sg-section" aria-labelledby="sg-badge">
+  <h2 id="sg-badge">Status badges</h2>
+  <div class="sg-row">
+    {{ ui.status_badge("available") }} {{ ui.status_badge("issued") }} {{ ui.status_badge("defective") }} {{ ui.status_badge("retired") }} {{ ui.status_badge("lost") }}
+  </div>
+  <div class="sg-row">
+    {{ ui.doc_badge("pending") }} {{ ui.doc_badge("signed_screen") }} {{ ui.doc_badge("signed_paper") }}
+    {{ ui.condition_badge("good") }} {{ ui.condition_badge("damaged") }} {{ ui.condition_badge("missing") }}
+    {{ ui.employee_badge("active") }} {{ ui.employee_badge("left_with_items") }}
+    {{ ui.badge("Local", "neutral") }}
+  </div>
+</section>
+
+<section class="sg-section" aria-labelledby="sg-form">
+  <h2 id="sg-form">Form fields</h2>
+  {% call ui.card() %}
+    <form class="form" method="post" action="#" hx-boost="false">
+      <div class="form-grid">
+        {{ ui.field("brand", "Brand", "Lenovo", required=true) }}
+        {{ ui.field("serial_number", "Serial number", "PF3X9A", error="error.duplicate_serial", required=true) }}
+        {{ ui.field("purchase_date", "Purchase date", "2026-03-14", type="date", hint="Shown on the asset page and in exports.") }}
+        {{ ui.select("asset_type_id", "Asset type", [[1, "Laptop"], [2, "Phone"], [3, "Headset"]], value=2, placeholder="Choose a type", required=true) }}
+      </div>
+      {{ ui.textarea("notes", "Notes", "", hint="Optional. Not printed on the agreement.") }}
+      {{ ui.checkbox("send_copy", "Print a copy for the employee", checked=true) }}
+      {{ ui.search_input("q", "Search employees", "/employees/search", "#picker", placeholder="Name or employee ID", push_url=false) }}
+    </form>
+  {% endcall %}
+</section>
+
+<section class="sg-section" aria-labelledby="sg-data">
+  <h2 id="sg-data">Stats, tables, empty states, pagination</h2>
+  <div class="stats">
+    {{ ui.stat("Available", 120, href="#") }}
+    {{ ui.stat("Issued", 310, href="#") }}
+    {{ ui.stat("Defective", 4, href="#") }}
+    {{ ui.stat("Left, still has items", 3, href="#", tone="attention") }}
+    {{ ui.stat("Awaiting signature", 2, href="#", tone="attention") }}
+  </div>
+  {% call ui.card("Recent issues", flush=true) %}
+    {% call ui.table(["Reference", "Employee", ["Items", "num"], "Status", "Date"]) %}
+      <tr><td><a class="cell-main mono" href="#">UIT-2026-0187</a></td><td data-label="Employee">Sanne de Vries</td><td data-label="Items" class="is-num">2</td><td data-label="Status">{{ ui.doc_badge("signed_screen") }}</td><td data-label="Date">23-11-2026 09:14</td></tr>
+      <tr><td><a class="cell-main mono" href="#">UIT-2026-0186</a></td><td data-label="Employee">Jonas Müller</td><td data-label="Items" class="is-num">3</td><td data-label="Status">{{ ui.doc_badge("pending") }}</td><td data-label="Date">23-11-2026 09:02</td></tr>
+      <tr><td><a class="cell-main mono" href="#">UIT-2026-0185</a></td><td data-label="Employee">Amira El Idrissi</td><td data-label="Items" class="is-num">1</td><td data-label="Status">{{ ui.doc_badge("signed_paper") }}</td><td data-label="Date">22-11-2026 17:45</td></tr>
+    {% endcall %}
+  {% endcall %}
+  {{ ui.pagination(2, 7, "/assets?q=lenovo", "Previous", "Next", summary="Page 2 of 7 · 318 assets") }}
+  {% call ui.card("Open items", flush=true) %}
+    {{ ui.table(["Item", "Asset tag", "Since"], empty=true, empty_title="No items issued", empty_text="Everything this employee had has been returned.", empty_icon="package-check") }}
+  {% endcall %}
+  {{ ui.empty_state("No assets yet", "Add assets one by one, or import your existing Excel list in one go.", "package", "Add asset", "#") }}
+</section>
+
+<section class="sg-section" aria-labelledby="sg-msg">
+  <h2 id="sg-msg">Messages, loading, dialogs</h2>
+  {{ ui.alert("No connection. Issuing and returning still work.", "warn") }}
+  {{ ui.alert("The printer could not be reached. The PDF is saved; try again or download it.", "error") }}
+  {{ ui.alert("Signed on screen. The PDF is stored with its fingerprint.", "ok") }}
+  {{ ui.alert("Changing the UI language does not change the document language.", "info") }}
+  <div class="sg-row">
+    {{ ui.flash("ok", "Issued: 2 items to Sanne de Vries.") }}
+    {{ ui.flash("error", "This item is already issued to Tom Bakker. Return it first.") }}
+  </div>
+  <div class="sg-row">
+    {{ ui.loading("Printing…", inline=true) }}
+    {{ ui.dialog_button("sg-confirm", "Retire asset", variant="danger", icon="trash-2") }}
+    {{ ui.dialog_button("sg-modal", "Open window", icon="info") }}
+  </div>
+  {{ ui.confirm("sg-confirm", "Retire this laptop?", "Retire", "Cancel", "#", text="LT-0042 will no longer be available for issuing. Its history stays.", danger=true) }}
+  {% call ui.modal("sg-modal", "Preview agreement", close_label="Close") %}<p>Agreement text appears here.</p>{% endcall %}
+</section>
+
+<section class="sg-section" aria-labelledby="sg-tokens">
+  <h2 id="sg-tokens">Tokens</h2>
+  <div class="sg-row">
+    {% for n in ["bg", "surface", "surface-2", "ink", "ink-2", "accent", "success", "warning", "danger"] %}
+    <div class="sg-swatch"><span class="sw-{{ n }}"></span><span>{{ n }}</span></div>
+    {% endfor %}
+  </div>
+  <div>
+    <h1>Heading 1 · Space Grotesk 28</h1>
+    <h2>Heading 2 · Space Grotesk 20</h2>
+    <h3>Heading 3 · Space Grotesk 17</h3>
+    <p>Body · Inter 16/1.6. Issued items stay with the employee until they are returned.</p>
+    <p class="small muted">Small · Inter 14 in ink-2, for hints and secondary text.</p>
+  </div>
+</section>
+{% endblock %}

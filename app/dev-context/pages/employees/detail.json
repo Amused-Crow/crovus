@@ -1,0 +1,146 @@
+{
+ "lang": "nl",
+ "langs": [
+  "de",
+  "en",
+  "nl"
+ ],
+ "user": {
+  "id": 1,
+  "username": "admin",
+  "display_name": "Marc de Vries",
+  "role": "admin"
+ },
+ "csrf": "dev-csrf",
+ "version": "0.1.0",
+ "nav": "employees",
+ "employee": {
+  "id": 3,
+  "source": "entra",
+  "external_id": "g1",
+  "employee_number": "10432",
+  "name": "Sanne Jansen",
+  "email": "sanne.jansen@example.com",
+  "department": "Front office",
+  "preferred_lang": "nl-NL",
+  "enabled": true,
+  "removed_at": null,
+  "last_seen_at": "2026-11-22T06:00:00Z",
+  "open_items": 2
+ },
+ "open_items": [
+  {
+   "id": 31,
+   "issue_id": 11,
+   "issue_reference": "I-7F3A9C21",
+   "issued_at": "2026-11-22T10:15:00Z",
+   "asset_id": 1,
+   "type_name": "Laptop",
+   "type_builtin_key": "laptop",
+   "brand": "Dell",
+   "model": "Latitude 5440",
+   "serial_number": "SN-8F3K21",
+   "asset_tag": "A-0001",
+   "imei": null,
+   "condition": "good",
+   "note": "",
+   "returned_at": null
+  },
+  {
+   "id": 32,
+   "issue_id": 11,
+   "issue_reference": "I-7F3A9C21",
+   "issued_at": "2026-11-22T10:15:00Z",
+   "asset_id": 2,
+   "type_name": "Phone",
+   "type_builtin_key": "phone",
+   "brand": "Apple",
+   "model": "iPhone 15",
+   "serial_number": "F2LXQ8",
+   "asset_tag": "A-0002",
+   "imei": "356938035643809",
+   "condition": "damaged",
+   "note": "Barst in scherm",
+   "returned_at": null
+  }
+ ],
+ "history": [
+  {
+   "at": "2026-11-22T10:15:00Z",
+   "kind": "issue",
+   "issue_id": 11,
+   "return_id": null,
+   "reference": "I-7F3A9C21",
+   "employee_id": 3,
+   "employee_name": "Sanne Jansen",
+   "asset_id": 1,
+   "asset_label": "Dell Latitude 5440",
+   "condition": "good",
+   "note": "",
+   "by_name": "Marc de Vries",
+   "document_id": 21
+  },
+  {
+   "at": "2026-09-02T14:00:00Z",
+   "kind": "return",
+   "issue_id": null,
+   "return_id": 4,
+   "reference": "R-99AA11BB",
+   "employee_id": 4,
+   "employee_name": "Jörg Müller-Östergaard",
+   "asset_id": 1,
+   "asset_label": "Dell Latitude 5440",
+   "condition": "damaged",
+   "note": "Kras op deksel",
+   "by_name": "Marc de Vries",
+   "document_id": 19
+  }
+ ],
+ "documents": [
+  {
+   "id": 21,
+   "issue_id": 11,
+   "return_id": null,
+   "file_path": "x",
+   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "status": "pending",
+   "scan_path": null,
+   "scan_sha256": null,
+   "created_at": "2026-11-22T10:15:00Z",
+   "updated_at": "2026-11-22T10:15:00Z",
+   "reference": "I-7F3A9C21",
+   "employee_id": 3,
+   "employee_name": "Sanne Jansen"
+  },
+  {
+   "id": 20,
+   "issue_id": 10,
+   "return_id": null,
+   "file_path": "y",
+   "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "status": "signed_screen",
+   "scan_path": null,
+   "scan_sha256": null,
+   "created_at": "2026-11-22T09:40:00Z",
+   "updated_at": "2026-11-22T09:40:00Z",
+   "reference": "I-1A2B3C4D",
+   "employee_id": 4,
+   "employee_name": "Jörg Müller-Östergaard"
+  },
+  {
+   "id": 22,
+   "issue_id": null,
+   "return_id": 5,
+   "file_path": "z",
+   "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "status": "signed_paper_scan",
+   "scan_path": "s",
+   "scan_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "created_at": "2026-11-21T16:00:00Z",
+   "updated_at": "2026-11-21T16:00:00Z",
+   "reference": "R-1B2C3D4E",
+   "employee_id": 6,
+   "employee_name": "Lotte Visser"
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% block title %}{{ t("import.title") }}{% endblock %}
+{% block content %}
+{{ ui.stepper([t("import.step_upload"), t("import.step_map"), t("import.step_preview")], 2, t("issue.steps")) }}
+{{ ui.page_header(t("import.map_title"), lead=t("import.map_intro")) }}
+<form class="form" method="post" action="/import/mapping">
+  {{ ui.csrf_field() }}
+  <input type="hidden" name="token" value="{{ token }}">
+  {% call ui.card(flush=true) %}
+  {% call ui.table([t("import.field"), t("import.column")], stack=false) %}
+    {% for tg in targets %}
+    <tr><td><label for="map-{{ tg }}">{{ t("import.target." ~ tg) }}</label></td>
+      <td><select class="select" id="map-{{ tg }}" name="map_{{ tg }}">
+        <option value="">{{ t("import.ignore") }}</option>
+        {% for h in headers %}<option value="{{ loop.index0 }}"{% if mapping[tg] is defined and mapping[tg] == loop.index0 %} selected{% endif %}>{{ h }}</option>{% endfor %}
+      </select></td></tr>
+    {% endfor %}
+  {% endcall %}
+  {% endcall %}
+  {% call ui.card(t("import.sample"), flush=true) %}
+  {% call ui.table(headers, stack=false) %}
+    {% for row in sample %}<tr>{% for c in row %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}
+  {% endcall %}
+  {% endcall %}
+  <div class="btn-row">{{ ui.button(t("import.to_preview"), icon="arrow-right", attrs={"autofocus": true}) }}{{ ui.button(t("common.cancel"), href="/import", variant="secondary") }}</div>
+</form>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% import "components/ui.html" as ui %}
+<div id="employee-rows">
+<p class="muted small" aria-live="polite">{{ t("common.results", n=total) }}</p>
+{% call ui.table([t("common.name"), t("employees.employee_id"), t("employees.department"), t("employees.source"), t("common.status"), [t("employees.open_items"), "num"]], empty=not employees, empty_title=t("employees.none")) %}
+  {% for e in employees %}
+  {% set gone = e.removed_at or not e.enabled %}
+  <tr>
+    <td><a class="cell-main" href="/employees/{{ e.id }}">{{ e.name }}</a>{% if e.email %}<div class="cell-sub">{{ e.email }}</div>{% endif %}</td>
+    <td data-label="{{ t('employees.employee_id') }}" class="mono">{{ e.employee_number or "—" }}</td>
+    <td data-label="{{ t('employees.department') }}">{{ e.department or "—" }}</td>
+    <td data-label="{{ t('employees.source') }}">{{ t("source." ~ e.source) }}</td>
+    <td data-label="{{ t('common.status') }}">{{ ui.employee_badge(("left_with_items" if e.open_items else "left") if gone else "active") }}</td>
+    <td data-label="{{ t('employees.open_items') }}" class="is-num">{{ e.open_items }}</td>
+  </tr>
+  {% endfor %}
+{% endcall %}
+{{ ui.pagination(page, pages, "/employees?q=" ~ (q|urlencode) ~ "&show=" ~ show, t("common.previous"), t("common.next"), t("common.page_of", n=page, total=pages), "#employee-rows") }}
+</div>

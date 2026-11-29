@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% import "pages/_macros.html" as m %}
+{% block title %}{{ m.type_name(type.builtin_key, type.name) }}{% endblock %}
+{% block content %}
+{{ ui.page_header(m.type_name(type.builtin_key, type.name), back_href="/asset-types", back_label=t("asset_types.title")) }}
+<div class="grid-2">
+  {% call ui.card(t("asset_types.custom_fields"), id="fields") %}
+  <p class="field-hint">{{ t("asset_types.custom_fields_hint") }}</p>
+  <div id="field-list">{% include "pages/asset_types/_field_list.html" %}</div>
+  {% endcall %}
+  <div class="form">
+    {% if not type.builtin_key %}
+    {% call ui.card(t("asset_types.rename")) %}
+    <form class="form" method="post" action="/asset-types/{{ type.id }}">
+      {{ ui.csrf_field() }}
+      {{ ui.field("name", t("common.name"), type.name, required=true, error=errors.name) }}
+      <div class="btn-row">{{ ui.button(t("common.save"), variant="secondary") }}</div>
+    </form>
+    {% endcall %}
+    {% endif %}
+    {% call ui.card(t("common.delete")) %}
+    {% if type.asset_count > 0 %}<p class="muted">{{ t("asset_types.in_use", n=type.asset_count) }}</p>
+    {% else %}
+    {{ ui.dialog_button("del-type", t("common.delete"), variant="danger", icon="trash-2") }}
+    {{ ui.confirm("del-type", t("asset_types.confirm_delete"), t("common.delete"), t("common.cancel"), "/asset-types/" ~ type.id ~ "/delete", danger=true) }}
+    {% endif %}
+    {% endcall %}
+  </div>
+</div>
+{% endblock %}

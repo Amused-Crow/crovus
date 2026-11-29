@@ -1,0 +1,53 @@
+{
+ "lang": "nl",
+ "langs": [
+  "de",
+  "en",
+  "nl"
+ ],
+ "user": {
+  "id": 1,
+  "username": "admin",
+  "display_name": "Marc de Vries",
+  "role": "admin"
+ },
+ "csrf": "dev-csrf",
+ "version": "0.1.0",
+ "nav": "settings",
+ "type": {
+  "id": 11,
+  "name": "Roeiboot",
+  "builtin_key": null,
+  "asset_count": 4
+ },
+ "fields": [
+  {
+   "id": 7,
+   "asset_type_id": 11,
+   "key": "length",
+   "label": "Lengte (m)",
+   "kind": "number",
+   "options": "",
+   "required": true,
+   "sort_order": 1
+  },
+  {
+   "id": 8,
+   "asset_type_id": 11,
+   "key": "seats",
+   "label": "Aantal roeiers",
+   "kind": "select",
+   "options": "1\n2\n4\n8",
+   "required": false,
+   "sort_order": 2
+  }
+ ],
+ "kinds": [
+  "text",
+  "number",
+  "date",
+  "bool",
+  "select"
+ ],
+ "errors": {}
+}

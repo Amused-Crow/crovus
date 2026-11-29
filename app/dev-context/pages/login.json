@@ -1,0 +1,15 @@
+{
+ "lang": "nl",
+ "langs": [
+  "de",
+  "en",
+  "nl"
+ ],
+ "user": null,
+ "csrf": "",
+ "version": "0.1.0",
+ "nav": null,
+ "error": "error.invalid_credentials",
+ "username": "marc",
+ "next": "/"
+}

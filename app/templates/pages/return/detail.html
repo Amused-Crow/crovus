@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% import "pages/_macros.html" as m %}
+{% block title %}{{ ret.reference }}{% endblock %}
+{% block content %}
+{% call ui.page_header(t("return.detail_title", reference=ret.reference), lead=employee.name ~ " · " ~ (ret.returned_at|datetime) ~ " · " ~ t("common.by") ~ " " ~ ret.received_by_name, back_href="/employees/" ~ employee.id, back_label=employee.name) %}
+  {% if document %}{{ ui.doc_badge(document.status) }}{% endif %}
+{% endcall %}
+<div class="grid-2">
+  {% call ui.card(t("return.items_list"), flush=true) %}
+  {% call ui.table([t("assets.type"), t("assets.brand_model"), t("common.condition")], stack=false) %}
+    {% for i in items %}
+    <tr><td><a class="cell-main" href="/assets/{{ i.asset_id }}">{{ m.type_name(i.type_builtin_key, i.type_name) }}</a><div class="cell-sub mono">{{ i.asset_tag or i.serial_number or "" }}</div></td>
+      <td>{{ i.brand }} {{ i.model }}{% if i.note %}<div class="cell-sub">{{ i.note }}</div>{% endif %}</td>
+      <td>{{ ui.condition_badge(i.condition) }}</td></tr>
+    {% endfor %}
+  {% endcall %}
+  {% endcall %}
+  {% call ui.card(t("nav.documents")) %}
+  {% if document %}
+  <div class="form">
+    <div class="btn-row">
+      {{ ui.button(t("documents.open_pdf"), href="/documents/" ~ document.id ~ "/pdf", icon="file-text", attrs={"target": "_blank", "rel": "noopener", "hx-boost": "false"}) }}
+      {% include "pages/documents/_print_verify.html" %}
+    </div>
+    <div id="print-result" aria-live="polite"></div>
+    {% include "pages/documents/_actions.html" %}
+  </div>
+  {% endif %}
+  {% endcall %}
+</div>
+{% endblock %}

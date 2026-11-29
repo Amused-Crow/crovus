@@ -1,0 +1,50 @@
+{
+ "lang": "nl",
+ "langs": [
+  "de",
+  "en",
+  "nl"
+ ],
+ "user": {
+  "id": 1,
+  "username": "admin",
+  "display_name": "Marc de Vries",
+  "role": "admin"
+ },
+ "csrf": "dev-csrf",
+ "version": "0.1.0",
+ "nav": "audit",
+ "entries": [
+  {
+   "id": 9,
+   "at": "2026-11-22T10:15:00Z",
+   "user_id": 1,
+   "username": "admin",
+   "action": "issue.create",
+   "entity": "issue",
+   "entity_id": 11,
+   "details": "{\"items\":3}"
+  },
+  {
+   "id": 8,
+   "at": "2026-11-22T09:00:00Z",
+   "user_id": null,
+   "username": "system",
+   "action": "sync.run",
+   "entity": "employees",
+   "entity_id": null,
+   "details": "{}"
+  }
+ ],
+ "total": 2,
+ "page": 1,
+ "pages": 1,
+ "filter": {
+  "entity": null,
+  "username": null,
+  "from": null,
+  "to": null,
+  "limit": 50,
+  "offset": 0
+ }
+}

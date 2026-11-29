@@ -1,0 +1,10 @@
+{#- Print + controleer als gewone formulieren (werkt zonder JS); met htmx komt het antwoord in #print-result. -#}
+{% import "components/ui.html" as ui %}
+{% if user.role != "readonly" %}
+<form method="post" action="/documents/{{ document.id }}/print" hx-post="/documents/{{ document.id }}/print" hx-target="#print-result" hx-swap="innerHTML">
+  {{ ui.csrf_field() }}{{ ui.button(t("documents.print"), variant="secondary", icon="printer") }}
+</form>
+{% endif %}
+<form method="post" action="/documents/{{ document.id }}/verify" hx-post="/documents/{{ document.id }}/verify" hx-target="#print-result" hx-swap="innerHTML">
+  {{ ui.csrf_field() }}{{ ui.button(t("documents.verify"), variant="ghost", icon="shield-check") }}
+</form>

@@ -1,0 +1,49 @@
+{
+ "lang": "nl",
+ "langs": [
+  "de",
+  "en",
+  "nl"
+ ],
+ "user": {
+  "id": 1,
+  "username": "admin",
+  "display_name": "Marc de Vries",
+  "role": "admin"
+ },
+ "csrf": "dev-csrf",
+ "version": "0.1.0",
+ "nav": "settings",
+ "users": [
+  {
+   "id": 1,
+   "username": "admin",
+   "display_name": "Marc de Vries",
+   "role": "admin",
+   "auth": "local",
+   "lang": null,
+   "enabled": true,
+   "last_login_at": "2026-11-22T08:00:00Z"
+  },
+  {
+   "id": 2,
+   "username": "sjansen",
+   "display_name": "Sanne Jansen",
+   "role": "issuer",
+   "auth": "ldap",
+   "lang": "nl",
+   "enabled": true,
+   "last_login_at": null
+  }
+ ],
+ "roles": [
+  "admin",
+  "issuer",
+  "readonly"
+ ],
+ "errors": {},
+ "values": {
+  "role": "issuer",
+  "auth": "ldap"
+ }
+}

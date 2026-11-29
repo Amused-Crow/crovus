@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% block title %}{{ t("settings.tab_agreements") }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t("settings.tab_agreements"), lead=t("settings.agreements_intro"), back_href="/settings", back_label=t("settings.title")) }}
+{% for kind in ["issue","return"] %}
+{% call ui.card(t("settings.agreement_kind_" ~ kind), flush=true) %}
+{% call ui.table([t("common.name"), t("common.language"), t("settings.version"), t("common.date"), t("common.status"), ""], stack=false) %}
+  {% for a in agreements if a.kind == kind %}
+  <tr>
+    <td><a class="cell-main" href="/settings/agreements/{{ a.id }}">{{ a.name }}</a>{% if a.is_builtin %} {{ ui.badge(t("settings.builtin")) }}{% endif %}</td>
+    <td>{{ t("lang." ~ a.lang) }}</td>
+    <td class="num">v{{ a.version }}</td>
+    <td>{{ a.created_at|date }}</td>
+    <td>{% if a.is_active %}{{ ui.badge(t("settings.active"), "success") }}{% else %}<span class="muted">{{ t("settings.inactive") }}</span>{% endif %}</td>
+    <td class="is-actions">
+      {{ ui.button(t("settings.new_version"), href="/settings/agreements/new?kind=" ~ kind ~ "&lang=" ~ a.lang ~ "&from=" ~ a.id, variant="ghost", size="sm", icon="copy-plus") }}
+      {{ ui.button(t("common.preview"), href="/settings/agreements/" ~ a.id ~ "/preview.pdf", variant="ghost", size="sm", icon="eye", attrs={"target": "_blank", "rel": "noopener", "hx-boost": "false"}) }}
+      {% if not a.is_active %}<form method="post" action="/settings/agreements/{{ a.id }}/activate" style="display:inline">{{ ui.csrf_field() }}{{ ui.button(t("settings.activate"), variant="secondary", size="sm") }}</form>{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+{% endcall %}
+<div class="card-body btn-row">{% for l in langs %}{{ ui.button(t("settings.new_text_lang", lang=t("lang." ~ l)), href="/settings/agreements/new?kind=" ~ kind ~ "&lang=" ~ l, variant="secondary", size="sm", icon="plus") }}{% endfor %}</div>
+{% endcall %}
+{% endfor %}
+{% endblock %}

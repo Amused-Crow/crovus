@@ -1,0 +1,12 @@
+{#- Eén gescand item (tabelrij). Hoort bij #issue-form: asset_ids + condition_<id>/note_<id>. -#}
+{% import "components/ui.html" as ui %}
+<tr data-codes="{{ [asset.asset_tag, asset.serial_number, asset.imei]|select|join(' ') }}" data-scan-label="{{ asset.brand }} {{ asset.model }}">
+  <td><input type="hidden" name="asset_ids" value="{{ asset.id }}">
+    <span class="cell-main">{% if asset.type_builtin_key %}{{ t("asset_type." ~ asset.type_builtin_key) }}{% else %}{{ asset.type_name }}{% endif %} · {{ asset.brand }} {{ asset.model }}</span>
+    <div class="cell-sub mono">{{ asset.asset_tag or "" }}{% if asset.asset_tag and asset.serial_number %} · {% endif %}{{ asset.serial_number or "" }}</div></td>
+  <td data-label="{{ t('common.condition') }}"><label class="sr-only" for="c-{{ asset.id }}">{{ t("common.condition") }}</label>
+    <select class="select" id="c-{{ asset.id }}" name="condition_{{ asset.id }}">{% for c in conditions %}<option value="{{ c }}">{{ t("condition." ~ c) }}</option>{% endfor %}</select></td>
+  <td data-label="{{ t('condition.note') }}"><label class="sr-only" for="n-{{ asset.id }}">{{ t("condition.note") }}</label>
+    <input class="input" id="n-{{ asset.id }}" name="note_{{ asset.id }}" type="text" autocomplete="off"></td>
+  <td class="is-actions">{{ ui.button(t("common.remove"), variant="ghost", type="button", size="sm", icon="x", icon_only=true, attrs={"data-remove-row": true}) }}</td>
+</tr>

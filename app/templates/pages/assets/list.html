@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% import "pages/_macros.html" as m %}
+{% block title %}{{ t("nav.assets") }}{% endblock %}
+{% block content %}
+{% call ui.page_header(t("nav.assets")) %}
+  {% if user.role != "readonly" %}{{ ui.button(t("assets.new"), href="/assets/new", icon="plus") }}{% endif %}
+  {% if user.role != "readonly" %}{{ ui.button(t("labels.title"), href="/labels", variant="secondary", icon="printer") }}{% endif %}
+  {{ ui.button(t("common.export_csv"), href="/export/assets.csv", variant="secondary", icon="download", attrs={"hx-boost": "false"}) }}
+{% endcall %}
+
+<form class="form-grid" method="get" action="/assets/scan" role="search" id="asset-filter"
+      hx-get="/assets" hx-target="#asset-rows" hx-select="#asset-rows" hx-swap="outerHTML" hx-push-url="true"
+      hx-trigger="input changed delay:250ms from:#f-q, change from:#f-asset_type_id, change from:#f-status">
+  {{ ui.field("q", t("assets.search_label"), q, type="search", placeholder=t("assets.search_placeholder"), hint=t("assets.scan_hint"), attrs={"autofocus": true, "autocomplete": "off"}) }}
+  {{ m.type_select("asset_type_id", t("assets.type"), types, asset_type_id, placeholder=t("common.all")) }}
+  {{ m.enum_select("status", t("common.status"), statuses, "asset_status.", status or none, placeholder=t("common.all")) }}
+</form>
+
+{% include "pages/assets/_rows.html" %}
+{% endblock %}

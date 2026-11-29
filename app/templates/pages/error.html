@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% block title %}{{ status }}{% endblock %}
+{% block content %}
+{% if user and user.role == "admin" and message == t("error.company_name_missing") %}{{ ui.empty_state(message, status|string, "circle-alert", t("nav.settings"), "/settings/general") }}{% else %}{{ ui.empty_state(message, status|string, "circle-alert", t("error.go_home"), "/") }}{% endif %}
+{% endblock %}

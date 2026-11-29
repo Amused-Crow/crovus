@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% import "pages/_macros.html" as m %}
+{% block title %}{{ t("settings.tab_sync") }}{% endblock %}
+{% block content %}
+{{ ui.page_header(t("settings.tab_sync"), back_href="/settings", back_label=t("settings.title")) }}
+{% if result %}{{ ui.alert(t("settings.sync_test_ok", detail=result.message) if result.ok else t("settings.sync_test_failed", detail=result.message), "ok" if result.ok else "error") }}{% endif %}
+{% call ui.card() %}
+  <div id="sync-status">{% include "pages/employees/_sync_status.html" %}</div>
+  <div class="btn-row">{{ ui.button(t("employees.sync_now"), type="button", variant="secondary", icon="refresh-cw", attrs={"hx-post": "/employees/sync", "hx-target": "#sync-status", "hx-swap": "innerHTML"}) }}</div>
+{% endcall %}
+<form class="form" method="post" action="/settings/sync">
+  {{ ui.csrf_field() }}
+  {{ m.form_error(errors) }}
+  {% call ui.card(t("settings.sync_general")) %}
+  <div class="form-grid">
+    {{ m.enum_select("sync.source", t("settings.sync_source"), ["none","ldap","entra"], "settings.sync_source_", values["sync.source"], id="f-source") }}
+    {{ ui.field("sync.interval_minutes", t("settings.sync_interval"), values["sync.interval_minutes"], type="number", error=errors["sync.interval_minutes"], attrs={"min": "1"}) }}
+  </div>
+  <p class="field-hint">{{ t("settings.sync_source_hint") }}</p>
+  {% endcall %}
+  {% call ui.card(t("source.ldap")) %}
+  <div class="form">
+    <div class="form-grid">
+      {{ ui.field("ldap.url", t("settings.ldap_url"), values["ldap.url"], error=errors["ldap.url"], hint=t("settings.ldap_url_hint")) }}
+      {{ ui.field("ldap.bind_dn", t("settings.ldap_bind_dn"), values["ldap.bind_dn"], error=errors["ldap.bind_dn"]) }}
+      {{ ui.field("ldap.password", t("settings.ldap_password"), "", type="password", autocomplete="new-password", hint=t("settings.secret_hint") ~ ((" " ~ t("settings.secret_set")) if has_ldap_password else "")) }}
+      {{ ui.field("ldap.base_dn", t("settings.ldap_base_dn"), values["ldap.base_dn"], error=errors["ldap.base_dn"]) }}
+      {{ ui.field("ldap.user_filter", t("settings.ldap_filter"), values["ldap.user_filter"], error=errors["ldap.user_filter"]) }}
+      {{ ui.field("ldap.login_format", t("settings.login_format"), values["ldap.login_format"], hint=t("settings.login_format_hint"), error=errors["ldap.login_format"]) }}
+    </div>
+    <input type="hidden" name="ldap.starttls" value="false">
+    {{ ui.checkbox("ldap.starttls", t("settings.ldap_starttls"), values["ldap.starttls"] == "true", "true") }}
+    <input type="hidden" name="ldap.insecure_skip_verify" value="false">
+    {{ ui.checkbox("ldap.insecure_skip_verify", t("settings.ldap_insecure"), values["ldap.insecure_skip_verify"] == "true", "true") }}
+    <p class="field-hint">{{ t("settings.ldap_insecure_hint") }}</p>
+  </div>
+  {% endcall %}
+  {% call ui.card(t("source.entra")) %}
+  <div class="form-grid">
+    {{ ui.field("entra.tenant_id", t("settings.entra_tenant"), values["entra.tenant_id"], error=errors["entra.tenant_id"]) }}
+    {{ ui.field("entra.client_id", t("settings.entra_client"), values["entra.client_id"], error=errors["entra.client_id"]) }}
+    {{ ui.field("entra.client_secret", t("settings.entra_secret"), "", type="password", autocomplete="new-password", hint=t("settings.secret_hint") ~ ((" " ~ t("settings.secret_set")) if has_entra_secret else "")) }}
+  </div>
+  {% endcall %}
+  <div class="btn-row">
+    {{ ui.button(t("common.save")) }}
+    {{ ui.button(t("settings.sync_test"), name="action", value="test", variant="secondary", icon="plug-zap") }}
+  </div>
+</form>
+{% endblock %}

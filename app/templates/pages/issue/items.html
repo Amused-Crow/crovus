@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% import "pages/_macros.html" as m %}
+{% block title %}{{ t("issue.title") }}{% endblock %}
+{% block content %}
+{{ ui.stepper([t("issue.step_employee"), t("issue.step_items"), t("issue.step_sign")], 2, t("issue.steps")) }}
+{{ ui.page_header(t("issue.items_for", name=employee.name), lead=(employee.employee_number or "") ~ (" · " if employee.employee_number and employee.department else "") ~ (employee.department or ""), back_href="/issue/new", back_label=t("issue.change_employee")) }}
+
+{% if employee.open_items %}{{ ui.alert(t("issue.has_items", n=employee.open_items), "info") }}{% endif %}
+
+<form id="issue-form" class="form" method="post" action="/issue/review">
+  {{ ui.csrf_field() }}
+  <input type="hidden" name="employee_id" value="{{ employee.id }}">
+  {{ m.form_error(errors) }}
+  {% call ui.card() %}
+    {{ ui.scan_input("code", t("issue.scan_label"), "/issue/scan", "#item-rows", mode="issue", hint=t("issue.scan_hint"),
+        ready_text=t("issue.scan_ready"), idle_text=t("issue.scan_idle"), added_text=t("issue.added", name="{name}"), dup_text=t("issue.duplicate", name="{name}")) }}
+    <div class="btn-row">{{ ui.button(t("issue.to_review"), icon="arrow-right", attrs={"data-scan-continue": true}) }}</div>
+  {% endcall %}
+  {% call ui.card(t("issue.items_list"), flush=true) %}
+  {% call ui.table([t("assets.type") ~ " / " ~ t("assets.brand_model"), t("common.condition"), t("condition.note"), ""], tbody_id="item-rows") %}
+    {% for asset in items %}{% include "pages/issue/_item_row.html" %}{% endfor %}
+  {% endcall %}
+  {% endcall %}
+</form>
+{% endblock %}

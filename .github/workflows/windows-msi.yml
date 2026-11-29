@@ -1,0 +1,244 @@
+# Bouwt de Crovus Windows-MSI, test installatie + upgrade + reparatie + verwijderen op een schone runner,
+# en hangt de MSI met testrapport aan de run. Bij een tag v* publiceert een aparte job precies die geteste MSI
+# als GitHub-release.
+name: Windows MSI
+
+on:
+  push:
+    branches: [main, "crovus-*", "ci/*", "release/*"]
+    tags: ["v*"]
+    # Alleen documenten die niet in de MSI komen; de handleidingen in content/ starten de workflow wel.
+    paths-ignore: ["README.md", "*-changelog.md", "packaging/macos/**", "packaging/debian/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-msi-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RUST_TOOLCHAIN: "1.100.0"
+  PDFIUM_TAG: chromium/8179
+  PDFIUM_SHA256: 836A77C9053F624839C66010CDDEA7B675628A36B8831D2330178BB169D241B6
+  QPDF_TAG: v12.4.2
+  QPDF_ASSET: qpdf-12.4.2-msvc64.zip
+  QPDF_SHA256: DB87077E683630C1217E0E8F9A20A9749D952AB676E881C3689187763A5DE25D
+  WIX_VERSION: 5.0.2
+
+jobs:
+  msi:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Versie controleren (tag = Cargo.toml)
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          "Cargo-versie: $version"
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -cne "v$version") {
+            throw "Tag $env:GITHUB_REF_NAME past niet bij Cargo.toml-versie $version (verwacht v$version)"
+          }
+          "CROVUS_VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Rust ${{ env.RUST_TOOLCHAIN }} (MSVC)
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustup toolchain install $env:RUST_TOOLCHAIN --profile minimal
+          rustup default $env:RUST_TOOLCHAIN
+          rustc --version
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: WiX ${{ env.WIX_VERSION }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet tool install wix --version $env:WIX_VERSION --tool-path "$env:RUNNER_TEMP\wix"
+          & "$env:RUNNER_TEMP\wix\wix.exe" extension add -g "WixToolset.UI.wixext/$env:WIX_VERSION"
+          & "$env:RUNNER_TEMP\wix\wix.exe" extension add -g "WixToolset.Util.wixext/$env:WIX_VERSION"
+
+      - name: PDFium en qpdf ophalen (vaste versies, SHA-256 gecontroleerd)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $deps = "$env:RUNNER_TEMP\deps"
+          New-Item -ItemType Directory -Force "$deps\pdfium", "$deps\qpdf" | Out-Null
+          gh release download $env:PDFIUM_TAG -R bblanchon/pdfium-binaries -p pdfium-win-x64.tgz -D $deps
+          gh release download $env:QPDF_TAG -R qpdf/qpdf -p $env:QPDF_ASSET -D $deps
+          foreach ($f in @(@("$deps\pdfium-win-x64.tgz", $env:PDFIUM_SHA256), @("$deps\$env:QPDF_ASSET", $env:QPDF_SHA256))) {
+            $h = (Get-FileHash $f[0] -Algorithm SHA256).Hash
+            if ($h -ne $f[1]) { throw "SHA-256 van $($f[0]) is $h, verwacht $($f[1])" }
+          }
+          tar -xzf "$deps\pdfium-win-x64.tgz" -C "$deps\pdfium"
+          Expand-Archive "$deps\$env:QPDF_ASSET" -DestinationPath "$deps\qpdf"
+          $q = (Get-ChildItem "$deps\qpdf" -Directory | Select-Object -First 1).FullName
+          "QPDF_DIR=$q" >> $env:GITHUB_ENV
+          "PDFIUM_DIR=$deps\pdfium" >> $env:GITHUB_ENV
+
+      - name: MSI bouwen
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          ./packaging/windows/package.ps1 -PdfiumDir $env:PDFIUM_DIR -QpdfDir $env:QPDF_DIR `
+            -Wix "$env:RUNNER_TEMP\wix\wix.exe" -BuildNumber $env:GITHUB_RUN_NUMBER
+          $all = @(Get-ChildItem packaging/windows/dist -Filter 'Crovus-*.msi')
+          if ($all.Count -ne 1) { throw "Verwacht precies 1 MSI in dist, gevonden: $($all.Count)" }
+          $msi = $all[0]
+          # Alles wat getest, geupload en gepubliceerd wordt staat in out/: precies deze MSI, zijn hash en het rapport.
+          $out = "$env:RUNNER_TEMP\out"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Copy-Item $msi.FullName $out
+          "MSI=$out\$($msi.Name)" >> $env:GITHUB_ENV
+          "OUT=$out" >> $env:GITHUB_ENV
+          $hash = (Get-FileHash $msi.FullName).Hash
+          "$hash  $($msi.Name)" | Set-Content -Encoding ascii "$out\$($msi.Name).sha256"
+          $tools = "rustc $(rustc --version), dotnet $(dotnet --version), runner $env:ImageOS $env:ImageVersion, poging $env:GITHUB_RUN_ATTEMPT"
+          $tools | Set-Content -Encoding utf8 "$out\build-info.txt"
+          # Releasenotes met versie, bestandsnaam en hash van precies deze MSI.
+          $template = Get-Content packaging/windows/RELEASE-NOTES.md -Raw -Encoding utf8
+          foreach ($token in '{{VERSION}}', '{{MSI}}', '{{SHA256}}') {
+            if (-not $template.Contains($token)) { throw "RELEASE-NOTES.md mist placeholder $token" }
+          }
+          $notes = $template.Replace('{{VERSION}}', $env:CROVUS_VERSION).Replace('{{MSI}}', $msi.Name).Replace('{{SHA256}}', $hash)
+          if ($notes -match '\{\{[A-Z0-9_]+\}\}') { throw "RELEASE-NOTES.md bevat een onbekende placeholder: $($Matches[0])" }
+          [IO.File]::WriteAllText("$out\release-notes.md", $notes, (New-Object Text.UTF8Encoding $false))
+          "### MSI`n- $($msi.Name)`n- $($msi.Length) bytes`n- SHA-256 ``$hash```n- $tools" >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Vorige release kiezen (voor de upgradetest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Nieuwste niet-concept release (prereleases inbegrepen), behalve de tag van deze run.
+          $list = gh release list -R $env:GITHUB_REPOSITORY --exclude-drafts --limit 1000 --json tagName,isDraft,createdAt
+          if ($LASTEXITCODE -ne 0) { throw 'Releases opvragen mislukt' }
+          $prev = $list | ConvertFrom-Json | Where-Object { -not $_.isDraft -and $_.tagName -ne $env:GITHUB_REF_NAME } |
+            Sort-Object createdAt -Descending | Select-Object -First 1
+          if (-not $prev) {
+            # Op een tag is een upgradetest verplicht: de eerste release (v1.0.0-rc.1) bestaat al.
+            if ($env:GITHUB_REF_TYPE -eq 'tag') { throw 'Tag-run zonder eerdere release: upgradetest is verplicht' }
+            "Nog geen eerdere release: alleen een verse installatie testen."; exit 0
+          }
+          $dir = "$env:RUNNER_TEMP\prev"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          gh release download $prev.tagName -R $env:GITHUB_REPOSITORY -p "Crovus-*-windows-x64.msi" -D $dir
+          if ($LASTEXITCODE -ne 0) { throw "MSI van release $($prev.tagName) downloaden mislukt" }
+          $old = @(Get-ChildItem $dir -Filter *.msi)
+          if ($old.Count -ne 1) { throw "Release $($prev.tagName) bevat $($old.Count) Windows-MSI's, verwacht 1" }
+          "PREV_MSI=$($old[0].FullName)" >> $env:GITHUB_ENV
+          "PREV_TAG=$($prev.tagName)" >> $env:GITHUB_ENV
+          "Upgradetest vanaf $($prev.tagName): $($old[0].Name), SHA-256 $((Get-FileHash $old[0].FullName).Hash)"
+
+      - name: Installatietest (verse installatie en, als er een vorige release is, upgrade)
+        run: |
+          function Show-Report([string]$dir, [string]$title) {
+            try {
+              $r = Get-Content "$dir/test-report.json" -Raw -ErrorAction Stop | ConvertFrom-Json
+              "### $title`n$($r.passed) geslaagd, $($r.failed) gefaald" >> $env:GITHUB_STEP_SUMMARY
+              $r.checks | ForEach-Object { "- $(if ($_.ok) { '✅' } else { '❌' }) $($_.check) $($_.detail)" } >> $env:GITHUB_STEP_SUMMARY
+              return ($r.failed -eq 0)
+            } catch { "### $title`n❌ testrapport ontbreekt of is onleesbaar: $_" >> $env:GITHUB_STEP_SUMMARY; return $false }
+          }
+          $code = 0
+          # 1. Verse installatie op een schone machine, met reparatie en verwijderen.
+          ./packaging/windows/test-install.ps1 -Msi $env:MSI -Repair -Uninstall -LogDir "$env:OUT/test/vers"
+          if ($LASTEXITCODE -ne 0) { $code = 1 }
+          if (-not (Show-Report "$env:OUT/test/vers" 'Installatietest: verse installatie')) { $code = 1 }
+          # 2. Upgrade vanaf de vorige release, alleen vanuit een aantoonbaar schone toestand.
+          if ($env:PREV_MSI) {
+            # Voor de releasejob: er werd een upgraderapport verwacht.
+            "$env:PREV_TAG $(Split-Path $env:PREV_MSI -Leaf) $((Get-FileHash $env:PREV_MSI).Hash)" | Set-Content -Encoding ascii "$env:OUT/upgrade-expected.txt"
+            $dirty = @()
+            if (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object DisplayName -eq 'Crovus') { $dirty += 'product nog geregistreerd' }
+            if (Get-Service Crovus -ErrorAction SilentlyContinue) { $dirty += 'service bestaat nog' }
+            if (Get-NetFirewallRule -DisplayName 'Crovus' -ErrorAction SilentlyContinue) { $dirty += 'firewallregel bestaat nog' }
+            try { if (Test-Path 'C:\ProgramData\Crovus') { Remove-Item -Recurse -Force 'C:\ProgramData\Crovus' -ErrorAction Stop } }
+            catch { $dirty += "datamap niet te wissen: $_" }
+            if ($dirty) {
+              "### Installatietest: upgrade`n❌ niet gestart, begintoestand niet schoon: $($dirty -join '; ')" >> $env:GITHUB_STEP_SUMMARY
+              $code = 1
+            } else {
+              ./packaging/windows/test-install.ps1 -Msi $env:MSI -UpgradeFrom $env:PREV_MSI -Repair -Uninstall -LogDir "$env:OUT/test/upgrade"
+              if ($LASTEXITCODE -ne 0) { $code = 1 }
+              if (-not (Show-Report "$env:OUT/test/upgrade" "Installatietest: upgrade vanaf $(Split-Path $env:PREV_MSI -Leaf)")) { $code = 1 }
+            }
+          } else { "Geen eerdere release: upgradetest overgeslagen." >> $env:GITHUB_STEP_SUMMARY }
+          exit $code
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: crovus-windows-msi
+          path: ${{ env.OUT }}
+          if-no-files-found: error
+
+  # Publiceert de al geteste MSI; bouwt niets opnieuw. Alleen deze job mag schrijven.
+  release:
+    needs: msi
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: crovus-windows-msi
+          path: msi
+      - name: Release aanmaken
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          msis=(msi/*.msi)
+          [ "${#msis[@]}" -eq 1 ] || { echo "Verwacht precies 1 MSI in het artifact, gevonden: ${#msis[@]}"; exit 1; }
+          msi="${msis[0]}"
+          [ -f "$msi.sha256" ] || { echo "Checksum ontbreekt"; exit 1; }
+          actual=$(sha256sum "$msi" | cut -d' ' -f1 | tr 'a-f' 'A-F')
+          listed=$(cut -d' ' -f1 "$msi.sha256" | tr 'a-f' 'A-F')
+          [ "$actual" = "$listed" ] || { echo "Hash klopt niet met .sha256: $actual / $listed"; exit 1; }
+          # Elk vereist testrapport moet bestaan, groen zijn en precies deze MSI-hash noemen.
+          reports=(msi/test/vers/test-report.json)
+          [ -f msi/upgrade-expected.txt ] && reports+=(msi/test/upgrade/test-report.json)
+          for report in "${reports[@]}"; do
+            [ -f "$report" ] || { echo "Testrapport ontbreekt: $report"; exit 1; }
+            tested=$(jq -r '.sha256' "$report" | tr 'a-f' 'A-F')
+            failed=$(jq -r '.failed' "$report")
+            [ "$tested" = "$actual" ] || { echo "$report noemt hash $tested, verwacht $actual"; exit 1; }
+            [ "$failed" = "0" ] || { echo "$report heeft $failed gefaalde controles"; exit 1; }
+          done
+          # Releasebijlagen moeten unieke bestandsnamen hebben: test-report-vers.json, test-report-upgrade.json.
+          files=("$msi" "$msi.sha256")
+          for report in "${reports[@]}"; do
+            kind=$(basename "$(dirname "$report")")
+            cp "$report" "msi/test-report-$kind.json"
+            files+=("msi/test-report-$kind.json")
+          done
+          extra=()
+          case "$RELEASE_TAG" in *-*) extra+=(--prerelease) ;; esac
+          # Releasenotes moeten precies deze versie, deze MSI en deze hash noemen, zonder achtergebleven placeholders.
+          notes=msi/release-notes.md
+          [ -f "$notes" ] || { echo "release-notes.md ontbreekt"; exit 1; }
+          grep -Fxq -- "## Crovus ${RELEASE_TAG#v} voor Windows" <(tr -d '\r' < "$notes") || { echo "Titel in de notes past niet bij $RELEASE_TAG"; exit 1; }
+          grep -Fq -- "\`$(basename "$msi")\`" "$notes" || { echo "Notes noemen $(basename "$msi") niet"; exit 1; }
+          grep -Fq -- "\`$actual\`" "$notes" || { echo "Notes noemen hash $actual niet"; exit 1; }
+          ! grep -q '{{' "$notes" || { echo "Notes bevatten nog een placeholder"; exit 1; }
+          # De tag moet nog naar de geteste commit wijzen.
+          tagged=$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" --jq .sha)
+          [ "$tagged" = "$GITHUB_SHA" ] || { echo "Tag $RELEASE_TAG wijst naar $tagged, getest is $GITHUB_SHA"; exit 1; }
+          gh release create "$RELEASE_TAG" "${files[@]}" -R "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Crovus $RELEASE_TAG" --notes-file "$notes" --generate-notes "${extra[@]}"
