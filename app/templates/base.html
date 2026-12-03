@@ -18,7 +18,7 @@
 <title>{% block title %}{{ t("app.name") }}{% endblock %}</title>
 <link rel="preload" href="/static/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" href="/static/img/logo-dark.png?v=2">
-<link rel="stylesheet" href="/static/css/app.css?v=6">
+<link rel="stylesheet" href="/static/css/app.css?v=7">
 <script src="/static/js/htmx.min.js" defer></script>
 <script src="/static/js/app.js" defer></script>
 <script src="/static/js/scan.js" defer></script>
@@ -82,6 +82,7 @@
         </form>
         {%- endif %}
       </div>
+      <a class="support-link" href="https://ko-fi.com/amusedcrow" target="_blank" rel="noopener" hx-boost="false">{{ ui.icon("heart") }}<span>{{ t("nav.support") }}</span></a>
     </div>
   </nav>
 

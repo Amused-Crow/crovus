@@ -22,6 +22,7 @@ skip_to_content = "Skip to content"
 menu = "Menu"
 language = "Language"
 signed_in_as = "Signed in as {name}"
+support = "Support Crovus"
 
 [common]
 camera_scan = "Scan with camera"

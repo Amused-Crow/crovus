@@ -22,6 +22,7 @@ skip_to_content = "Zum Inhalt springen"
 menu = "Menü"
 language = "Sprache"
 signed_in_as = "Angemeldet als {name}"
+support = "Crovus unterstützen"
 
 [common]
 camera_scan = "Mit Kamera scannen"

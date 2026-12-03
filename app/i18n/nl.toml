@@ -22,6 +22,7 @@ skip_to_content = "Naar de inhoud"
 menu = "Menu"
 language = "Taal"
 signed_in_as = "Ingelogd als {name}"
+support = "Steun Crovus"
 
 [common]
 camera_scan = "Scannen met camera"

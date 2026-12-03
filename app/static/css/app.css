@@ -194,6 +194,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   background: var(--surface-2); color: var(--ink); font: 700 15px/1 var(--font-head);
 }
 .account-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.support-link { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-size: 13px; color: var(--ink-2); text-decoration: none; }
+.support-link:hover { color: var(--ink); text-decoration: underline; }
 
 .lang-switch { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface-2); border-radius: var(--r-md); border: 0; margin: 0; }
 .lang-switch button {
